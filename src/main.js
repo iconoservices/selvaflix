@@ -3297,7 +3297,45 @@ window.loadAdConfig = async () => {
         if (docSnap.exists()) {
             const data = docSnap.data();
             if (data) {
-                window.adCampaigns = data.campaigns || [];
+                window.adCampaigns = (data.campaigns || []).filter(c => !c.id.startsWith('monetag-'));
+                
+                // 🌴 Sincronizar script oficial de Adsterra Social Bar para garantizar código válido
+                let adsterraCamp = window.adCampaigns.find(c => c.id === 'adsterra-social-bar' || c.id === 'camp_mmpv6wjr');
+                if (adsterraCamp) {
+                    adsterraCamp.id = 'adsterra-social-bar';
+                    adsterraCamp.name = 'Adsterra · Social Bar Oficial';
+                    adsterraCamp.media = `<script data-cfasync="false" src="https://bancadeltempoidea.org/14/6015520c5ee25ab80ff328e2384b4a86"></script>`;
+                    adsterraCamp.contentType = 'script';
+                    if (!adsterraCamp.placements || adsterraCamp.placements.length === 0) {
+                        adsterraCamp.placements = ['global_script'];
+                    }
+                } else if (window.KNOWN_NETWORK_SCRIPTS?.[0]) {
+                    const s = window.KNOWN_NETWORK_SCRIPTS[0];
+                    window.adCampaigns.push({
+                        id: s.id,
+                        name: s.name,
+                        source: 'code',
+                        active: true,
+                        contentType: 'script',
+                        linkType: 'manual',
+                        link: '',
+                        placements: ['global_script'],
+                        coexistence: 'respect_global',
+                        layout: 'glass',
+                        canSkip: false,
+                        days: [0, 1, 2, 3, 4, 5, 6],
+                        startHour: 0,
+                        endHour: 23,
+                        message: '',
+                        media: s.media,
+                        timer: 5,
+                        priority: 2,
+                        freqMode: 'interval',
+                        freqTimes: 1,
+                        freqValue: 60
+                    });
+                }
+                
                 console.log(`📋 ${window.adCampaigns.length} campañas cargadas.`);
                 
                 // Forzamos inyección si hay campañas, ignorando flags antiguos si es necesario
@@ -3389,30 +3427,22 @@ window.toggleAdCampaignQuick = async (id) => {
 // los que ya estén importados.
 window.KNOWN_NETWORK_SCRIPTS = [
   {
-    id: 'monetag-vignette-11548083',
-    name: 'Monetag · Viñeta / Interstitial (11548083)',
-    media: `<script>(function(s){s.dataset.zone='11548083',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>`
+    id: 'adsterra-social-bar',
+    name: 'Adsterra · Social Bar Oficial',
+    media: `<script data-cfasync="false" src="https://bancadeltempoidea.org/14/6015520c5ee25ab80ff328e2384b4a86"></script>`
   }
-  // 🚫 SACADO 2026-08-17: 'monetag-tag-11549958' (Push Notifications, tag.min.js).
-  // Ese formato de anuncio pide permiso de notificaciones del navegador y,
-  // una vez concedido, Monetag le puede seguir mandando avisos a esa cuenta
-  // para siempre, mostrando el ícono de SelvaMov aunque el anuncio sea de
-  // ellos — y nada de esto es reversible por código, ni apagando la campaña.
-  // Se saca del catálogo para que nadie la vuelva a sembrar sin querer con
-  // "Importar Scripts de Red". La causa real de fondo era otra (ver sw.js).
 ];
 
 // Crea las campañas de la lista de arriba como campañas normales (tipo
 // Script, global_script) si todavía no existen — así quedan con el mismo
 // interruptor ON/OFF que cualquier otra campaña, en vez de hardcodeadas
 // en el <head>. Se marcan con source:'code' para distinguirlas en la lista
-// de las que el admin arma a mano. Las que ya existen NO se duplican, pero
-// sí se les actualiza el nombre si cambió en el catálogo (sin tocar active
-// ni nada que el admin haya ajustado a mano) — así, si se corrige un
-// nombre en el código, correr el mismo botón de nuevo alcanza para verlo
-// reflejado sin perder el ON/OFF que ya tenía cada una.
+// de las que el admin arma a mano.
 window.seedNetworkScripts = async () => {
   if (!window.adCampaigns) window.adCampaigns = [];
+
+  // 🧹 Quitar campañas obsoletas de Monetag y campañas viejas duplicadas
+  window.adCampaigns = window.adCampaigns.filter(c => !c.id.startsWith('monetag-') && c.id !== 'camp_mmpv6wjr');
 
   let added = 0;
   let renamed = 0;
@@ -3420,6 +3450,7 @@ window.seedNetworkScripts = async () => {
     const existing = window.adCampaigns.find(c => c.id === s.id);
     if (existing) {
       if (existing.name !== s.name) { existing.name = s.name; renamed++; }
+      if (existing.media !== s.media) { existing.media = s.media; }
       return;
     }
     window.adCampaigns.push({
@@ -3449,17 +3480,8 @@ window.seedNetworkScripts = async () => {
   });
 
   window.renderAdCampaignList();
-
-  if (added === 0 && renamed === 0) {
-    if (window.showToast) window.showToast('Los scripts de red ya estaban al día.', 'info');
-    return;
-  }
-
   await window.saveAdsCampaigns();
-  const partes = [];
-  if (added > 0) partes.push(`${added} nueva(s)`);
-  if (renamed > 0) partes.push(`${renamed} renombrada(s)`);
-  if (window.showToast) window.showToast(`⭐ ${partes.join(', ')}. Ya podés prenderlas/apagarlas desde acá.`, 'success');
+  if (window.showToast) window.showToast('✅ Campañas de red sincronizadas: solo Adsterra Social Bar activo.', 'success');
 };
 
 window.createNewAdCampaign = () => {
@@ -8701,6 +8723,8 @@ window.hideAllAdSlots = () => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
     });
+    // 💎 Eliminar scripts inyectados de red (Adsterra, etc.) si el usuario es Premium o Admin
+    document.querySelectorAll('[data-selva-ad-network]').forEach(el => el.remove());
 };
 
 window.injectGlobalAdScripts = (contentArray, slotId = 'ad-global-container') => {
@@ -8809,7 +8833,18 @@ window.injectGlobalAdScripts = (contentArray, slotId = 'ad-global-container') =>
                 newScript.textContent = s.textContent;
                 if (s.src) {
                     newScript.src = s.src;
-                    newScript.async = true;
+                    if (s.getAttribute('data-cfasync') === 'false') {
+                        newScript.async = false;
+                    } else {
+                        newScript.async = true;
+                    }
+                    // Si es un script global de red (como Adsterra), inyectarlo al final del body directamente
+                    if (slotId === 'ad-global-container') {
+                        newScript.setAttribute('data-selva-ad-network', 'true');
+                        document.body.appendChild(newScript);
+                        s.remove();
+                        return;
+                    }
                 }
                 s.parentNode.replaceChild(newScript, s);
             });

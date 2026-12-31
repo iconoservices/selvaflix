@@ -8517,9 +8517,12 @@ html.tv-mode .cinepulse-movie-card:focus-visible .cpc-poster::after {
 .explore-search-box input {
   flex: 1;
   min-width: 0;
-  background: transparent;
-  border: none;
-  outline: none;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  outline: none !important;
   color: #fff;
   font-size: 0.9rem;
 }
@@ -8543,6 +8546,65 @@ html.tv-mode .cinepulse-movie-card:focus-visible .cpc-poster::after {
 
 .explore-clear-btn .material-symbols-outlined {
   font-size: 16px;
+}
+
+/* Pestañas de categorías estilo BogaHub (ícono arriba + texto + línea activa) */
+.explore-tabs-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  margin: 2px -16px 0;
+  padding: 0 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.explore-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 2px 10px;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #8b8b94;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+
+.explore-tab .material-symbols-outlined {
+  font-size: 21px;
+  line-height: 1;
+}
+
+.explore-tab span:last-child {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.explore-tab.active {
+  color: #ff6d38 !important;
+  background: transparent !important;
+}
+
+.explore-tab.active .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1;
+}
+
+.explore-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #ff571a;
+  box-shadow: 0 0 10px rgba(255, 87, 26, 0.65);
 }
 
 .explore-pills-row {

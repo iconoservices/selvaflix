@@ -1233,6 +1233,7 @@ function sincronizarContinuarViendo(tipo) {
 }
 
 window.setFilter = (type) => {
+  if (type !== 'live' && typeof window.stopLiveInlinePlayer === 'function') window.stopLiveInlinePlayer();
   _currentFilter = type;
   _currentGenre = '';   // reset genre on main filter change
   _currentYear = '';    // reset año on main filter change
@@ -1933,6 +1934,7 @@ function findMovieBySlugOrId(slugOrId) {
 
 // Limpia el '#' del Home y navega limpiamente
 window.goToHome = () => {
+  if (typeof window.stopLiveInlinePlayer === 'function') window.stopLiveInlinePlayer();
   if (window.location.hash) {
     history.pushState(null, '', window.location.pathname + window.location.search);
   }
@@ -2304,6 +2306,7 @@ const _exploreState = {
 };
 
 window.openMobileSearch = () => {
+  if (typeof window.stopLiveInlinePlayer === 'function') window.stopLiveInlinePlayer();
   const view = document.getElementById('mobile-explore-view');
   if (!view) return;
   if (typeof SelvaStream !== 'undefined' && document.getElementById('detail-view')?.style.display !== 'none') {
@@ -11543,45 +11546,53 @@ window.renderTVHub = function(dbLiveItems = []) {
     ...filteredPresets
   ];
 
+  // Priorizar Latina Televisión al inicio de la lista para que arranque primero
+  const latinaIdx = allChannels.findIndex(c => (c.title || '').toLowerCase().includes('latina'));
+  if (latinaIdx > 0) {
+    const [latinaCh] = allChannels.splice(latinaIdx, 1);
+    allChannels.unshift(latinaCh);
+  }
+
+  window._liveChannelsCache = allChannels;
+  const firstCh = allChannels[0] || null;
+  const isAdminLive = localStorage.getItem('selva_admin_auth') === 'true';
+
   const html = `
-    <div class="tv-hub-container" style="padding: 20px 0; max-width: 1400px; margin: 0 auto;">
+    <div class="tv-hub-container">
 
-      <!-- Banner Hero TV -->
-      <div class="tv-hub-hero" style="background: linear-gradient(135deg, rgba(255,102,0,0.2) 0%, rgba(20,20,20,0.95) 100%), url('https://images.unsplash.com/photo-1593784991095-a205069470b6?auto=format&fit=crop&w=1200&q=80') center/cover; border-radius: 20px; padding: 35px 30px; border: 1px solid rgba(255,102,0,0.3); box-shadow: 0 20px 50px rgba(0,0,0,0.6); margin-bottom: 30px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px;">
-        <div style="max-width: 650px;">
-          <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255,82,82,0.15); border: 1px solid rgba(255,82,82,0.4); color: #FF5252; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; margin-bottom: 12px;">
-            <span style="width: 8px; height: 8px; background: #FF5252; border-radius: 50%; animation: pulse 1.4s infinite;"></span>
-            TV EN VIVO & AGENDA DEPORTIVA
-          </div>
-          <h1 style="color: white; font-size: 2.2rem; font-weight: 900; margin: 0 0 10px 0; font-family: 'Sora', sans-serif; letter-spacing: -0.5px;">
-            Televisión & Partidos en Vivo ⚽📺
-          </h1>
-          <p style="color: #bbb; font-size: 0.95rem; line-height: 1.5; margin: 0;">
-            Sigue los encuentros deportivos divididos por partido, tus canales peruanos preferidos, noticias 24/7 y más de 7,000 señales abiertas en vivo.
-          </p>
+      <!-- Reproductor EN VIVO integrado arriba (sticky en móvil, igual que las pelis) -->
+      <div id="live-inline-player-wrap" class="live-inline-player-wrap">
+        <div id="live-inline-stage" class="live-inline-stage">
+          <div class="live-inline-loading">Sintonizando señal en vivo...</div>
         </div>
-
-        <div style="display: flex; flex-direction: column; gap: 12px; min-width: 240px;">
-          <button onclick="window.openFreeTVModal('https://freetv.studio/')" class="cinepulse-btn-primary" style="padding: 14px 22px; font-size: 0.9rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(45deg, #FF6600, #FF3300); border: none; border-radius: 12px; cursor: pointer; color: white; box-shadow: 0 8px 25px rgba(255,102,0,0.4);">
-            <span class="material-symbols-outlined">public</span>
-            Explorar FreeTV (+7000 Canales)
-          </button>
-          ${localStorage.getItem('selva_admin_auth') === 'true' ? `
-            <button onclick="location.hash='admin'" class="cinepulse-btn-secondary" style="padding: 10px 18px; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; cursor: pointer; color: #ddd;">
-              ⚙️ Gestionar / Añadir Canales
+        <div class="live-inline-bar">
+          <div class="live-inline-now">
+            <span class="live-inline-pill"><span class="live-dot"></span> EN VIVO</span>
+            <strong id="live-inline-title" class="live-inline-title">${firstCh ? _escHtml(firstCh.title) : 'TV en Vivo'}</strong>
+          </div>
+          <div class="live-inline-actions">
+            <button type="button" class="live-inline-btn" onclick="window.openCurrentLiveFullscreen()" title="Pantalla completa">
+              <span class="material-symbols-outlined">fullscreen</span>
             </button>
-          ` : ''}
+            <button type="button" class="live-inline-btn" onclick="window.openFreeTVModal('https://freetv.studio/')" title="Explorar FreeTV (+7000 canales)">
+              <span class="material-symbols-outlined">public</span>
+              <span>FreeTV</span>
+            </button>
+            ${isAdminLive ? `
+              <button type="button" class="live-inline-btn" onclick="location.hash='admin'" title="Gestionar canales">
+                <span class="material-symbols-outlined">settings</span>
+              </button>
+            ` : ''}
+          </div>
         </div>
       </div>
 
       <!-- Filtros de Categoría de TV -->
-      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-        <h2 style="color: white; font-size: 1.4rem; font-weight: 900; margin: 0; display: flex; align-items: center; gap: 8px;">
-          📺 Todos los Canales de Televisión
-        </h2>
+      <div class="tv-hub-section-head">
+        <h2>📺 Canales en Vivo</h2>
       </div>
 
-      <div class="tv-category-chips" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; margin-bottom: 25px; scrollbar-width: none;">
+      <div class="tv-category-chips" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 16px; scrollbar-width: none;">
         <button class="cinepulse-genre-chip active tv-cat-btn" data-cat="all" onclick="window.filterTVCategory('all', this)">
           📺 Todos
         </button>
@@ -11603,37 +11614,37 @@ window.renderTVHub = function(dbLiveItems = []) {
       </div>
 
       <!-- Grilla de Canales -->
-      <div id="tv-channels-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
-        ${allChannels.map(ch => `
-          <div class="tv-channel-card" data-category="${ch.category}" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 16px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: relative; overflow: hidden;" data-tvnav onclick='window.playLiveChannel(${JSON.stringify(ch).replace(/'/g, "&apos;")})'>
+      <div id="tv-channels-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px;">
+        ${allChannels.map((ch, idx) => `
+          <div class="tv-channel-card${idx === 0 ? ' is-live-active' : ''}" data-channel-idx="${idx}" data-category="${ch.category}" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: relative; overflow: hidden;" data-tvnav onclick="window.tuneLiveChannelByIndex(${idx}, true)">
             
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
-              <span style="display: inline-flex; align-items: center; gap: 5px; color: #FF5252; font-size: 0.65rem; font-weight: 800; background: rgba(255,82,82,0.12); padding: 3px 8px; border-radius: 12px; border: 1px solid rgba(255,82,82,0.3);">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+              <span class="tv-card-live-badge" style="display: inline-flex; align-items: center; gap: 5px; color: #FF5252; font-size: 0.65rem; font-weight: 800; background: rgba(255,82,82,0.12); padding: 3px 8px; border-radius: 12px; border: 1px solid rgba(255,82,82,0.3);">
                 <span style="width: 6px; height: 6px; background: #FF5252; border-radius: 50%; animation: pulse 1.4s infinite;"></span>
-                EN VIVO
+                ${idx === 0 ? 'VIENDO AHORA' : 'EN VIVO'}
               </span>
               <span style="font-size: 0.65rem; color: var(--primary); font-weight: 700; background: rgba(255,102,0,0.1); padding: 3px 8px; border-radius: 10px;">
                 ${ch.categoryLabel || 'Live TV'}
               </span>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 12px;">
-              <div style="width: 55px; height: 55px; border-radius: 12px; background: #000; display: flex; align-items: center; justify-content: center; padding: 6px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+              <div style="width: 50px; height: 50px; border-radius: 12px; background: #000; display: flex; align-items: center; justify-content: center; padding: 6px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;">
                 <img src="${ch.img}" alt="${ch.title}" style="max-width: 100%; max-height: 100%; object-fit: contain;" onerror="this.onerror=null;this.src='/icon_192.png';">
               </div>
               <div style="flex: 1; overflow: hidden;">
-                <h3 style="color: white; font-size: 1rem; font-weight: 800; margin: 0 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <h3 style="color: white; font-size: 0.96rem; font-weight: 800; margin: 0 0 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                   ${ch.title}
                 </h3>
-                <p style="color: #888; font-size: 0.75rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">
+                <p style="color: #888; font-size: 0.74rem; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">
                   ${ch.description}
                 </p>
               </div>
             </div>
 
-            <button style="width: 100%; background: rgba(255,102,0,0.15); border: 1px solid var(--primary); color: white; padding: 10px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s;" onmouseover="this.style.background='var(--primary)'" onmouseout="this.style.background='rgba(255,102,0,0.15)'">
+            <button style="width: 100%; background: rgba(255,102,0,0.15); border: 1px solid var(--primary); color: white; padding: 9px; border-radius: 10px; font-weight: 800; font-size: 0.78rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s;">
               <span class="material-symbols-outlined" style="font-size: 1rem; font-variation-settings: 'FILL' 1;">play_arrow</span>
-              Sintonizar Canal
+              ${idx === 0 ? 'Viendo en vivo' : 'Sintonizar Canal'}
             </button>
           </div>
         `).join('')}
@@ -11643,6 +11654,106 @@ window.renderTVHub = function(dbLiveItems = []) {
   `;
 
   container.innerHTML = html;
+
+  // Arrancar en vivo automáticamente con Latina Televisión (primer canal)
+  if (firstCh) {
+    window.tuneLiveChannelByIndex(0, false);
+  }
+};
+
+window._liveInlineHls = null;
+window._currentInlineLiveChannel = null;
+
+window.stopLiveInlinePlayer = function() {
+  if (window._liveInlineHls) {
+    try { window._liveInlineHls.destroy(); } catch {}
+    window._liveInlineHls = null;
+  }
+  const stage = document.getElementById('live-inline-stage');
+  if (stage) stage.innerHTML = '';
+};
+
+window.tuneLiveChannelByIndex = async function(idx, userTriggered = false) {
+  const ch = (window._liveChannelsCache || [])[idx];
+  if (!ch) return;
+  window._currentInlineLiveChannel = ch;
+
+  const titleEl = document.getElementById('live-inline-title');
+  if (titleEl) titleEl.textContent = ch.title || 'TV en Vivo';
+
+  document.querySelectorAll('.tv-channel-card').forEach(card => {
+    const isThis = Number(card.dataset.channelIdx) === idx;
+    card.classList.toggle('is-live-active', isThis);
+    const badge = card.querySelector('.tv-card-live-badge');
+    if (badge) {
+      badge.innerHTML = `<span style="width: 6px; height: 6px; background: ${isThis ? '#2ecc71' : '#FF5252'}; border-radius: 50%; animation: pulse 1.4s infinite;"></span> ${isThis ? 'VIENDO AHORA' : 'EN VIVO'}`;
+      badge.style.color = isThis ? '#2ecc71' : '#FF5252';
+      badge.style.borderColor = isThis ? 'rgba(46,204,113,0.4)' : 'rgba(255,82,82,0.3)';
+      badge.style.background = isThis ? 'rgba(46,204,113,0.12)' : 'rgba(255,82,82,0.12)';
+    }
+    const btn = card.querySelector('button');
+    if (btn) {
+      btn.innerHTML = `<span class="material-symbols-outlined" style="font-size: 1rem; font-variation-settings: 'FILL' 1;">play_arrow</span> ${isThis ? 'Viendo en vivo' : 'Sintonizar Canal'}`;
+    }
+  });
+
+  if (userTriggered) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  window.stopLiveInlinePlayer();
+  const stage = document.getElementById('live-inline-stage');
+  if (!stage) return;
+
+  const rawUrl = (ch.embed || '').trim();
+  if (!rawUrl) {
+    stage.innerHTML = '<div class="live-inline-loading">Señal no disponible para este canal.</div>';
+    return;
+  }
+
+  const isHls = /\.m3u8(\?|$)/i.test(rawUrl);
+  if (isHls) {
+    const video = document.createElement('video');
+    video.className = 'live-inline-video';
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.muted = !userTriggered; // En auto-arranque arranca en silencio para que el navegador permita autoplay
+    stage.appendChild(video);
+
+    if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = rawUrl;
+      video.play().catch(() => {});
+    } else {
+      try {
+        const mod = await import('hls.js');
+        const Hls = mod.default || mod;
+        if (Hls.isSupported()) {
+          const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+          window._liveInlineHls = hls;
+          hls.loadSource(rawUrl);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            video.play().catch(() => {});
+          });
+        } else {
+          video.src = rawUrl;
+        }
+      } catch (e) {
+        stage.innerHTML = `<iframe class="live-inline-iframe" src="${rawUrl}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="origin"></iframe>`;
+      }
+    }
+  } else {
+    stage.innerHTML = `<iframe class="live-inline-iframe" src="${rawUrl}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen referrerpolicy="origin"></iframe>`;
+  }
+};
+
+window.openCurrentLiveFullscreen = function() {
+  const ch = window._currentInlineLiveChannel;
+  if (ch) {
+    window.stopLiveInlinePlayer();
+    window.playLiveChannel(ch);
+  }
 };
 
 window.filterTVCategory = function(category, btnEl) {

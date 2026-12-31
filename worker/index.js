@@ -214,7 +214,7 @@ async function autoSyncVimeus(env) {
         while (!agotado) {
             if (used >= budget) { agotado = true; break; }
             used++;
-            const r = await fetch(`https://vimeus.com/api/listing/${tipo}?page=${page}`, { headers: { 'X-API-Key': env.VIMEUS_API_KEY } });
+            const r = await fetch(`https://vimeus.net/api/listing/${tipo}?page=${page}`, { headers: { 'X-API-Key': env.VIMEUS_API_KEY } });
             let data;
             try { data = await r.json(); } catch { break; }
             const items = data?.data?.result || data?.result || [];
@@ -517,7 +517,7 @@ export default {
                         const idParam = tmdb ? `tmdb=${tmdb}` : (imdb ? `imdb=${imdb}` : null);
                         if (!idParam) return new Response(JSON.stringify({ error: 'falta tmdb o imdb' }), { status: 400, headers: corsHeaders });
                         const vimeusType = type === 'anime' ? 'anime' : (type === 'serie' || type === 'series' ? 'serie' : 'movie');
-                        const vimeusUrl = `https://vimeus.com/e/${vimeusType}?${idParam}&view_key=${viewKey}`;
+                        const vimeusUrl = `https://vimeus.net/e/${vimeusType}?${idParam}&view_key=${viewKey}`;
                         const vRes = await fetch(vimeusUrl, { headers: { 'User-Agent': UA } });
                         const vHtml = await vRes.text();
                         const dataM = vHtml.match(/<script type="text\/json" id="data">([\s\S]*?)<\/script>/);
@@ -609,7 +609,7 @@ export default {
                 const validos = ['movies', 'series', 'animes', 'episodes'];
                 if (!validos.includes(tipo)) return new Response(JSON.stringify({ error: 'type invalido' }), { status: 400, headers: corsHeaders });
 
-                let target = `https://vimeus.com/api/listing/${tipo}?page=${page}`;
+                let target = `https://vimeus.net/api/listing/${tipo}?page=${page}`;
                 if (tipo === 'episodes' && tmdbId) target += `&tmdb_id=${tmdbId}`;
 
                 if (!env.VIMEUS_API_KEY) {

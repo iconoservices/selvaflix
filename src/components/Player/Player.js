@@ -1643,7 +1643,7 @@ export const SelvaStream = {
         if (tid) {
             const tipoVimeus = movie.type === 'anime' ? 'anime' : (isTv ? 'serie' : 'movie');
             const epParams = isTv ? `&se=${s}&ep=${e}` : '';
-            const buildVimeusUrl = (idParam, conEp) => `https://vimeus.com/e/${tipoVimeus}?${idParam}${conEp ? epParams : ''}&view_key=${this.VIMEUS_VIEW_KEY}`;
+            const buildVimeusUrl = (idParam, conEp) => `https://vimeus.net/e/${tipoVimeus}?${idParam}${conEp ? epParams : ''}&view_key=${this.VIMEUS_VIEW_KEY}`;
 
             // Lista de candidatos a probar en orden, sin repetir URLs. Dos
             // problemas reales encontrados en catalogo:
@@ -1667,7 +1667,12 @@ export const SelvaStream = {
                 if (!vistas.has(url)) { vistas.add(url); urls.push(url); }
             };
             idCandidatos.forEach(idParam => agregar(idParam, true));
-            if (isTv) idCandidatos.forEach(idParam => agregar(idParam, false));
+            // Solo probar sin &se=&ep= en T1E1 (especiales de 1 capítulo). Si el usuario
+            // pidió T2E1 o E3 y Vimeus no lo tiene, caer a la URL sin episodio cargaba
+            // el menú lateral completo de Vimeus (T1E1) cortado dentro del reproductor.
+            if (isTv && Number(s) === 1 && Number(e) === 1) {
+                idCandidatos.forEach(idParam => agregar(idParam, false));
+            }
 
             this.fetchVimeusSource(urls, movieTitle);
         }

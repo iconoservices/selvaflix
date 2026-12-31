@@ -6365,7 +6365,7 @@ body.admin-locked {
      reproductor (620px) a la derecha, no amontonados en el centro. */
   #detail-view.con-player-acoplado main {
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 620px);
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 740px);
     column-gap: 24px;
     align-items: start;
     /* Sin tope de 1500px: la ficha y "Más como esto" usan todo el ancho de la
@@ -6510,6 +6510,12 @@ body.admin-locked {
        controles (‹ / FUENTES VIP / NO CARGA / ⛶) queda transparente, sobre
        el fondo de la página — se ven "fuera" del reproductor. */
     background: transparent !important;
+  }
+
+  .player-modal.player-acoplado:not(.player-expandido) .video-container {
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
   }
 }
 
@@ -7032,7 +7038,7 @@ body.admin-locked {
    Se quita el póster lateral y quedan 2 columnas (info | reproductor). */
 @media (min-width: 1024px) and (max-width: 1499px) {
   #detail-view.con-player-acoplado main {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 620px) !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) !important;
   }
   #detail-view.con-player-acoplado #detail-poster-col {
     display: none !important;
@@ -7596,4 +7602,349 @@ html.tv-mode .cinepulse-movie-card:focus-visible .cpc-poster::after {
   position: absolute; left: 0; right: 0; bottom: 34px;
   text-align: center; font-size: 0.7rem; font-weight: 700;
   color: #fff; background: rgba(0,0,0,0.7); padding: 3px 0;
+}
+
+/* ─── TARJETA MODAL DE PERFIL Y CONFIGURACIÓN ──────────────────────────────── */
+.profile-config-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.18s ease;
+}
+
+.profile-config-card {
+  width: min(760px, 100%);
+  max-height: min(560px, 90vh);
+  background: #0e0e0f;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #fff;
+}
+
+.profile-config-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.profile-config-title {
+  font-family: 'Sora', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #f4f4f5;
+}
+
+.profile-config-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #b4b4b8;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.profile-config-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.profile-config-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: 410px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.profile-config-sidebar {
+  background: rgba(255, 255, 255, 0.02);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.profile-config-mini-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 6px 10px;
+}
+
+.profile-config-mini-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255, 87, 26, 0.25), rgba(255, 140, 0, 0.14));
+  border: 1px solid rgba(255, 87, 26, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.55rem;
+  flex-shrink: 0;
+}
+
+.profile-config-mini-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-config-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-config-nav-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b4b4b8;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.profile-config-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+}
+
+.profile-config-nav-btn.active {
+  background: rgba(255, 87, 26, 0.16);
+  border-color: rgba(255, 87, 26, 0.28);
+  color: #ff7a45;
+}
+
+.profile-config-sidebar-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.profile-config-logout-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #ff6b6b;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.profile-config-logout-btn:hover {
+  background: rgba(255, 82, 82, 0.12);
+}
+
+.profile-config-content {
+  padding: 24px 28px;
+  overflow-y: auto;
+}
+
+.profile-config-panel {
+  display: none;
+}
+
+.profile-config-panel.active {
+  display: block;
+}
+
+.profile-config-heading {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  margin: 0 0 18px;
+}
+
+.profile-config-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.profile-config-hero-box {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.profile-config-hero-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255, 87, 26, 0.28), rgba(255, 140, 0, 0.14));
+  border: 2px solid rgba(255, 87, 26, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  flex-shrink: 0;
+}
+
+.profile-config-hero-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-config-hero-name {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-config-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.profile-config-btn-primary {
+  background: #ff571a;
+  color: #0b0b0c;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 18px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.15s;
+}
+
+.profile-config-btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.profile-config-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.profile-config-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.profile-config-btn-danger {
+  background: rgba(255, 82, 82, 0.12);
+  color: #ff6b6b;
+  border: 1px solid rgba(255, 82, 82, 0.3);
+  border-radius: 10px;
+  padding: 9px 16px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.profile-config-btn-danger:hover {
+  background: rgba(255, 82, 82, 0.22);
+}
+
+.profile-config-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #8b8b94;
+  margin: 22px 0 10px;
+  text-transform: uppercase;
+}
+
+.profile-config-subtext {
+  font-size: 0.82rem;
+  color: #9a9aa2;
+  margin: 0 0 12px;
+  line-height: 1.45;
+}
+
+.profile-config-highlight {
+  font-family: 'Sora', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ff6d38;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 680px) {
+  .profile-config-card {
+    max-height: 88vh;
+  }
+  .profile-config-body {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .profile-config-sidebar {
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 14px 16px;
+  }
+  .profile-config-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  .profile-config-nav-btn {
+    width: auto;
+    white-space: nowrap;
+    padding: 8px 12px;
+  }
+  .profile-config-sidebar-foot {
+    display: none;
+  }
+  .profile-config-content {
+    padding: 18px 16px 22px;
+  }
+  .profile-config-hero-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

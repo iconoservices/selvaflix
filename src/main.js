@@ -5467,7 +5467,7 @@ async function vimeusEstadoTitulo(tmdbId, imdbId, tipo) {
     // default que usa la previsualización del admin) para que sí venga.
     const esSerie = tipo !== 'movie';
     const epParams = esSerie ? '&se=1&ep=1' : '';
-    const build = (idParam) => `https://vimeus.com/e/${tipo}?${idParam}${epParams}&view_key=${SelvaStream.VIMEUS_VIEW_KEY}`;
+    const build = (idParam) => `https://vimeus.net/e/${tipo}?${idParam}${epParams}&view_key=${SelvaStream.VIMEUS_VIEW_KEY}`;
 
     // Un intento suelto. Distingue "Vimeus respondió y dijo que no" (texto
     // "not found" con 200 — negativo real, no hace falta reintentar) de
@@ -12391,12 +12391,64 @@ window.openAuthModal = (motivo) => {
     setTimeout(() => document.getElementById('btn-google-login')?.focus(), 60);
 };
 
+window.syncProfileModal = () => {
+    const p = _currentProfile || { name: 'Invitado', avatar: '🐯' };
+    const avatar = p.avatar || '🐯';
+    const name = p.name || 'Invitado';
+
+    const miniAv = document.getElementById('dropdown-active-profile');
+    const miniName = document.getElementById('dropdown-profile-name');
+    const heroAv = document.getElementById('pm-hero-avatar');
+    const heroName = document.getElementById('pm-hero-name');
+    if (miniAv) miniAv.innerText = avatar;
+    if (miniName) miniName.innerText = name;
+    if (heroAv) heroAv.innerText = avatar;
+    if (heroName) heroName.innerText = name;
+
+    const tier = window.currentUserTier || 'free';
+    const planLabel = tier === 'admin' ? 'PLAN ADMIN' : tier === 'premium' ? 'PLAN PREMIUM' : 'PLAN GRATUITO';
+    const hl1 = document.getElementById('pm-plan-highlight');
+    const hl2 = document.getElementById('pm-plan-tab-highlight');
+    if (hl1) hl1.innerText = planLabel;
+    if (hl2) hl2.innerText = planLabel;
+
+    const user = auth.currentUser;
+    const accName = document.getElementById('pm-account-name');
+    const accEmail = document.getElementById('pm-account-email');
+    if (accName) accName.innerText = user?.displayName || name;
+    if (accEmail) accEmail.innerText = user?.email || 'Sesión activa';
+};
+
+window.switchProfileModalTab = (tabName) => {
+    const modal = document.getElementById('user-dropdown');
+    if (!modal) return;
+    modal.querySelectorAll('.profile-config-nav-btn[data-pm-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pmTab === tabName);
+    });
+    modal.querySelectorAll('.profile-config-panel[data-pm-panel]').forEach(panel => {
+        panel.classList.toggle('active', panel.dataset.pmPanel === tabName);
+    });
+};
+
+window.closeUserMenu = () => {
+    const menu = document.getElementById('user-dropdown');
+    if (menu) menu.style.display = 'none';
+};
+
 window.toggleUserMenu = () => {
     if (!auth.currentUser) {
         window.openAuthModal();
     } else {
         const menu = document.getElementById('user-dropdown');
-        menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        if (!menu) return;
+        const abriendo = menu.style.display === 'none' || !menu.style.display;
+        if (abriendo) {
+            window.syncProfileModal();
+            window.switchProfileModalTab('perfil');
+            menu.style.display = 'flex';
+        } else {
+            menu.style.display = 'none';
+        }
     }
 };
 
@@ -13858,12 +13910,17 @@ window.loadMyList = async () => {
     setCount(myList.length);
     setGrids(myList.map(buildCard).join(""));
 };
-// Cerrar dropdown al hacer clic fuera
+// Cerrar tarjeta modal de perfil al hacer clic en el fondo o presionar Escape
 window.addEventListener('click', (e) => {
-    const container = document.getElementById('user-profile-container');
     const dropdown = document.getElementById('user-dropdown');
-    if (container && !container.contains(e.target)) {
-        if (dropdown) dropdown.style.display = 'none';
+    if (dropdown && e.target === dropdown) {
+        window.closeUserMenu();
+    }
+});
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const dropdown = document.getElementById('user-dropdown');
+        if (dropdown && dropdown.style.display !== 'none') window.closeUserMenu();
     }
 });
 
@@ -13929,7 +13986,7 @@ async function _checkFuentesDeTitulo({ tmdbId, imdbId, title, type }) {
   resultados.push({
     name: 'Vimeus',
     ok: estadoVimeus === 'ok',
-    url: estadoVimeus === 'ok' ? `https://vimeus.com/e/${tipoVimeus}?${idParam}&view_key=${SelvaStream.VIMEUS_VIEW_KEY}` : null,
+    url: estadoVimeus === 'ok' ? `https://vimeus.net/e/${tipoVimeus}?${idParam}&view_key=${SelvaStream.VIMEUS_VIEW_KEY}` : null,
     nota: estadoVimeus === 'fantasma' ? 'fantasma (matchea pero sin video real)' : null
   });
 

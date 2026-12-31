@@ -258,42 +258,7 @@
           </div>
         </div>
 
-        <!-- Perfil Dropdown -->
-        <div id="user-dropdown"
-          style="display: none; position: absolute; top: 45px; right: 0; background: #111; border: 1px solid var(--glass-border); border-radius: 12px; width: 180px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 1001; overflow: hidden;">
-          <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: center;">
-            <p
-              style="font-size: 0.6rem; color: #555; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px;">
-              Explorador Activo</p>
-            <div id="dropdown-active-profile" style="font-size: 1.2rem; margin-bottom: 5px;">🐯</div>
-            <p id="dropdown-profile-name" style="color: white; font-weight: bold; font-size: 0.9rem;">Invitado</p>
-          </div>
-          <button onclick="window.showProfileSelector()"
-            style="width: 100%; padding: 12px; background: none; border: none; color: #ccc; text-align: left; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 10px;"
-            onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">
-            🔄 Cambiar Perfil
-          </button>
-          <button id="dropdown-my-plan-btn" onclick="window.openPremiumModal()"
-            style="width: 100%; padding: 12px; background: none; border: none; color: #ccc; text-align: left; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 10px;"
-            onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">
-            💎 Mi Plan
-          </button>
-          <button onclick="window.showSettings()"
-            style="width: 100%; padding: 12px; background: none; border: none; color: #ccc; text-align: left; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 10px;"
-            onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">
-            ⚙️ Configuración
-          </button>
-          <button id="admin-panel-menu-btn" onclick="location.hash='admin'"
-            style="width: 100%; padding: 12px; background: none; border: none; color: #ccc; text-align: left; font-size: 0.8rem; cursor: pointer; display: none; align-items: center; gap: 10px;"
-            onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">
-            🔒 Admin Panel
-          </button>
-          <button onclick="window.handleLogout()"
-            style="width: 100%; padding: 12px; background: none; border: none; color: #e74c3c; text-align: left; font-size: 0.8rem; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 10px;"
-            onmouseover="this.style.background='rgba(231,76,60,0.1)'" onmouseout="this.style.background='none'">
-            🚪 Cerrar Sesión
-          </button>
-        </div>
+        <!-- El menú de perfil ahora se abre como tarjeta modal centrada (#user-dropdown al final del body) -->
       </div>
     </div>
   </nav>
@@ -3161,6 +3126,102 @@
             style="padding:20px; display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:16px;">
             <p style="text-align:center; color:#666; font-size:0.8rem; grid-column: 1/-1;">Cargando planes...</p>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TARJETA MODAL DE PERFIL Y CONFIGURACIÓN ═══ -->
+    <div id="user-dropdown" class="profile-config-overlay" style="display: none;" role="dialog" aria-modal="true" aria-label="Configuración de perfil">
+      <div class="profile-config-card" onclick="event.stopPropagation()">
+        <div class="profile-config-header">
+          <span class="profile-config-title">CONFIGURACIÓN</span>
+          <button class="profile-config-close" onclick="window.closeUserMenu()" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="profile-config-body">
+          <!-- Barra lateral izquierda -->
+          <aside class="profile-config-sidebar">
+            <div class="profile-config-mini-user">
+              <div id="dropdown-active-profile" class="profile-config-mini-avatar">🐯</div>
+              <div id="dropdown-profile-name" class="profile-config-mini-name">Invitado</div>
+            </div>
+
+            <nav class="profile-config-nav">
+              <button type="button" class="profile-config-nav-btn active" data-pm-tab="perfil" onclick="window.switchProfileModalTab('perfil')">
+                Mi perfil
+              </button>
+              <button type="button" id="dropdown-my-plan-btn" class="profile-config-nav-btn" data-pm-tab="plan" onclick="window.switchProfileModalTab('plan')">
+                🐾 Plan Gratuito
+              </button>
+              <button type="button" class="profile-config-nav-btn" data-pm-tab="cuenta" onclick="window.switchProfileModalTab('cuenta')">
+                Cuenta y datos
+              </button>
+              <button type="button" id="admin-panel-menu-btn" class="profile-config-nav-btn" style="display: none;" onclick="window.closeUserMenu(); location.hash='admin'">
+                🔒 Admin Panel
+              </button>
+            </nav>
+
+            <div class="profile-config-sidebar-foot">
+              <button type="button" class="profile-config-logout-btn" onclick="window.handleLogout()">
+                Cerrar sesión
+              </button>
+            </div>
+          </aside>
+
+          <!-- Panel derecho -->
+          <section class="profile-config-content">
+            <!-- Tab: Mi perfil -->
+            <div class="profile-config-panel active" data-pm-panel="perfil">
+              <h2 class="profile-config-heading">Mi perfil</h2>
+
+              <div class="profile-config-box profile-config-hero-box">
+                <div id="pm-hero-avatar" class="profile-config-hero-avatar">🐯</div>
+                <div class="profile-config-hero-info">
+                  <div id="pm-hero-name" class="profile-config-hero-name">Invitado</div>
+                  <div class="profile-config-hero-actions">
+                    <button type="button" class="profile-config-btn-primary" onclick="window.showSettings()">Editar perfil</button>
+                    <button type="button" class="profile-config-btn-secondary" onclick="window.showProfileSelector()">Cambiar perfil</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-config-eyebrow">TU PLAN Y ACCESOS</div>
+              <div class="profile-config-box">
+                <p class="profile-config-subtext">Gestiona tu suscripción o invita a tus amigos a ver en SelvaMov.</p>
+                <div id="pm-plan-highlight" class="profile-config-highlight">PLAN GRATUITO</div>
+                <div class="profile-config-hero-actions">
+                  <button type="button" class="profile-config-btn-secondary" onclick="window.closeUserMenu(); window.openPremiumModal()">Ver planes</button>
+                  <button type="button" class="profile-config-btn-secondary" onclick="window.closeUserMenu(); if(window.shareReferralLink){ window.shareReferralLink(); } else { navigator.clipboard?.writeText(location.origin); window.showToast?.('Enlace copiado', 'success'); }">Invitar amigos</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Plan -->
+            <div class="profile-config-panel" data-pm-panel="plan">
+              <h2 class="profile-config-heading">Mi plan</h2>
+              <div class="profile-config-box">
+                <p class="profile-config-subtext">Estado actual de tu cuenta en SelvaMov.</p>
+                <div id="pm-plan-tab-highlight" class="profile-config-highlight">PLAN GRATUITO</div>
+                <div class="profile-config-hero-actions">
+                  <button type="button" class="profile-config-btn-primary" onclick="window.closeUserMenu(); window.openPremiumModal()">Administrar plan / Premium</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab: Cuenta y datos -->
+            <div class="profile-config-panel" data-pm-panel="cuenta">
+              <h2 class="profile-config-heading">Cuenta y datos</h2>
+              <div class="profile-config-box">
+                <div class="profile-config-eyebrow" style="margin-top:0;">CUENTA CONECTADA</div>
+                <div id="pm-account-name" style="color:#fff; font-weight:700; font-size:0.95rem; margin-bottom:2px;">Usuario de SelvaMov</div>
+                <div id="pm-account-email" style="color:#9a9a9a; font-size:0.82rem; margin-bottom:14px;">—</div>
+                <div class="profile-config-hero-actions">
+                  <button type="button" class="profile-config-btn-secondary" onclick="window.showSettings()">Editar nombre y PIN</button>
+                  <button type="button" class="profile-config-btn-danger" onclick="window.handleLogout()">Cerrar sesión</button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>

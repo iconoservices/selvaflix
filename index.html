@@ -2455,69 +2455,82 @@
                 <h3 class="drawer-card-title" style="margin:0;">
                   <span class="step-num">2</span> Enlaces y fuentes
                 </h3>
-                <span class="admin-section-sub">Controla qué enlace ven los usuarios</span>
+                <span class="admin-section-sub">Vacío por defecto — agrega los enlaces que necesites</span>
               </div>
 
-              <!-- Bloque 1: Enlace de video propio -->
+              <!-- Inputs ocultos sincronizados al primer enlace activo (compatibilidad total) -->
+              <input type="hidden" id="m-embed" value="">
+              <input type="hidden" id="m-download-url" value="">
+
+              <!-- Bloque 1: Enlaces de video (ver) -->
               <div class="admin-link-panel">
                 <div class="admin-link-head">
                   <div class="admin-link-title-group">
                     <span class="material-symbols-outlined admin-link-icon">smart_display</span>
                     <div>
-                      <div class="admin-link-label">Enlace de video propio</div>
-                      <div class="admin-link-desc">Embed, M3U8 o URL directa. Si está activo, se reproduce primero.</div>
+                      <div class="admin-link-label">Enlaces para ver</div>
+                      <div class="admin-link-desc">Embed, M3U8 o URL directa. Los activos se muestran primero.</div>
                     </div>
                   </div>
-                  <span id="admin-embed-status-pill" class="admin-status-pill is-auto">Automático</span>
+                  <div class="admin-link-head-right">
+                    <span id="admin-embed-status-pill" class="admin-status-pill is-auto">Automático (Vimeus)</span>
+                    <button type="button" class="btn-tool btn-tool-add" onclick="window.openAdminLinkForm('video')">
+                      <span class="material-symbols-outlined">add</span> Agregar
+                    </button>
+                  </div>
                 </div>
 
-                <div class="link-row admin-link-controls">
-                  <input type="url" id="m-embed" class="form-control" placeholder="https://... (deja vacío para usar Vimeus / automáticos)"
-                    oninput="window.syncAdminLinkStates?.()">
-                  <button type="button" class="btn-tool btn-tool-primary" onclick="window.testEmbedLink()"
-                    title="Probar este enlace en la vista previa de la derecha">
-                    <span class="material-symbols-outlined">play_arrow</span> Probar
-                  </button>
-                  <button type="button" id="btn-activate-embed" class="btn-tool btn-tool-success edit-only" onclick="window.setAdminPriorityFromDrawer()"
-                    title="Activar y guardar este enlace como principal">
-                    <span class="material-symbols-outlined">check_circle</span> Activar
-                  </button>
-                  <button type="button" id="btn-remove-embed" class="btn-tool btn-tool-danger edit-only" onclick="window.clearAdminEmbedFromDrawer()"
-                    title="Quitar el enlace propio y volver a fuentes automáticas (Vimeus / Respaldo)" style="display:none;">
-                    <span class="material-symbols-outlined">delete</span> Quitar
-                  </button>
+                <!-- Lista dinámica de enlaces de video -->
+                <div id="admin-video-links-list" class="admin-links-list"></div>
+
+                <!-- Formulario inline para agregar / editar enlace de video -->
+                <div id="admin-video-link-form" class="admin-link-form" style="display:none;">
+                  <div class="admin-link-form-row">
+                    <input type="text" id="admin-video-link-label" class="form-control admin-link-input-label" placeholder="Nombre (ej: VOE Latino, Servidor 1)">
+                    <input type="url" id="admin-video-link-url" class="form-control admin-link-input-url" placeholder="https://... (embed, M3U8 o URL directa)">
+                  </div>
+                  <div class="admin-link-form-actions">
+                    <button type="button" class="btn-tool btn-tool-success" onclick="window.saveAdminLinkItem('video')">
+                      <span class="material-symbols-outlined">check</span> Guardar enlace
+                    </button>
+                    <button type="button" class="btn-tool" onclick="window.closeAdminLinkForm('video')">Cancelar</button>
+                  </div>
                 </div>
               </div>
 
-              <!-- Bloque 2: Enlace de descarga -->
+              <!-- Bloque 2: Enlaces de descarga -->
               <div class="admin-link-panel">
                 <div class="admin-link-head">
                   <div class="admin-link-title-group">
                     <span class="material-symbols-outlined admin-link-icon">download</span>
                     <div>
-                      <div class="admin-link-label">Enlace de descarga <small style="color:#777; font-weight:500;">(opcional)</small></div>
-                      <div class="admin-link-desc">Archivo directo (MP4/M3U8) para el botón DESCARGAR del usuario.</div>
+                      <div class="admin-link-label">Enlaces de descarga <small style="color:#777; font-weight:500;">(opcional)</small></div>
+                      <div class="admin-link-desc">Archivo directo (MP4/M3U8) para el botón DESCARGAR.</div>
                     </div>
                   </div>
-                  <span id="admin-download-status-pill" class="admin-status-pill is-auto">Sin descarga</span>
+                  <div class="admin-link-head-right">
+                    <span id="admin-download-status-pill" class="admin-status-pill is-auto">Sin descargas</span>
+                    <button type="button" class="btn-tool btn-tool-add" onclick="window.openAdminLinkForm('download')">
+                      <span class="material-symbols-outlined">add</span> Agregar
+                    </button>
+                  </div>
                 </div>
 
-                <div class="link-row admin-link-controls">
-                  <input type="url" id="m-download-url" class="form-control" placeholder="https://... (archivo descargable directo)"
-                    oninput="window.syncAdminLinkStates?.()">
-                  <button type="button" class="btn-tool"
-                    onclick="const u=document.getElementById('m-download-url').value.trim(); if(u) window.open(u, '_blank', 'noopener');"
-                    title="Abrir para probar">
-                    <span class="material-symbols-outlined">open_in_new</span> Abrir
-                  </button>
-                  <button type="button" id="btn-activate-download" class="btn-tool btn-tool-success edit-only" onclick="window.setDownloadUrlFromDrawer()"
-                    title="Activar y guardar este enlace de descarga">
-                    <span class="material-symbols-outlined">check_circle</span> Activar
-                  </button>
-                  <button type="button" id="btn-remove-download" class="btn-tool btn-tool-danger edit-only" onclick="window.clearDownloadUrlFromDrawer()"
-                    title="Quitar el enlace de descarga" style="display:none;">
-                    <span class="material-symbols-outlined">delete</span> Quitar
-                  </button>
+                <!-- Lista dinámica de enlaces de descarga -->
+                <div id="admin-download-links-list" class="admin-links-list"></div>
+
+                <!-- Formulario inline para agregar / editar enlace de descarga -->
+                <div id="admin-download-link-form" class="admin-link-form" style="display:none;">
+                  <div class="admin-link-form-row">
+                    <input type="text" id="admin-download-link-label" class="form-control admin-link-input-label" placeholder="Nombre (ej: 1080p MP4, Mediafire)">
+                    <input type="url" id="admin-download-link-url" class="form-control admin-link-input-url" placeholder="https://... (archivo descargable directo)">
+                  </div>
+                  <div class="admin-link-form-actions">
+                    <button type="button" class="btn-tool btn-tool-success" onclick="window.saveAdminLinkItem('download')">
+                      <span class="material-symbols-outlined">check</span> Guardar enlace
+                    </button>
+                    <button type="button" class="btn-tool" onclick="window.closeAdminLinkForm('download')">Cancelar</button>
+                  </div>
                 </div>
               </div>
 
@@ -2528,7 +2541,7 @@
                     <span class="material-symbols-outlined admin-link-icon">dns</span>
                     <div>
                       <div class="admin-link-label">Servidores públicos de respaldo</div>
-                      <div class="admin-link-desc">Pulsa <b>Usar</b> para pasarlo arriba o <b>Preferir</b> para priorizarlo.</div>
+                      <div class="admin-link-desc">Pulsa <b>+ Usar</b> para añadirlo a tus enlaces o <b>Preferir</b> para priorizarlo.</div>
                     </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">

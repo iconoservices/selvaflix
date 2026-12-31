@@ -829,31 +829,41 @@ export const SelvaStream = {
             }
         }
 
-        // ⚡ RUTA RÁPIDA: Si la película tiene embed directo, reproducir YA
-        if (movie.embed) {
-            console.log("💎 Embed directo detectado — reproducción inmediata");
+        // ⚡ RUTA RÁPIDA: Si la película tiene enlaces propios activos (videoLinks o embed legacy), reproducir YA
+        const enlacesPropiosActivos = Array.isArray(movie.videoLinks)
+            ? movie.videoLinks.filter(l => l && l.active !== false && l.url && l.url.trim())
+            : [];
+
+        if (enlacesPropiosActivos.length > 0 || movie.embed) {
+            console.log("💎 Enlace(s) propio(s) detectado(s) — reproducción inmediata");
             if (loader) loader.style.display = 'none';
 
-            const oficial = {
-                title: "Servidor Oficial",
-                name: "🌐 Source Directo (Cloud)",
-                url: this.limpiarEmbed(movie.embed),
-                infoHash: null,
-                isPublic: true,
-                lang: 'propio'
-            };
+            const oficiales = enlacesPropiosActivos.length > 0
+                ? enlacesPropiosActivos.map((l, i) => ({
+                    title: l.label || `Servidor ${i + 1}`,
+                    name: `🌐 ${l.label || `Servidor ${i + 1}`}`,
+                    providerName: l.label || `Servidor ${i + 1}`,
+                    url: this.limpiarEmbed(l.url),
+                    infoHash: null,
+                    isPublic: true,
+                    lang: 'propio'
+                }))
+                : [{
+                    title: "Servidor Oficial",
+                    name: "🌐 Source Directo (Cloud)",
+                    providerName: "Oficial",
+                    url: this.limpiarEmbed(movie.embed),
+                    infoHash: null,
+                    isPublic: true,
+                    lang: 'propio'
+                }];
 
-            // 👑 El enlace propio manda: arranca primero (a pedido explícito,
-            // 2026-08-10 — revierte b559fed). La vez anterior esto se revirtió
-            // porque el enlace propio metía anuncios encima del video; se
-            // reactiva sabiendo eso, ya que las fuentes públicas también los
-            // tienen. Quedan detrás como alternativa por si el enlace muere.
             this._oficialManda = true;
             const tipo = ['series', 'tv', 'anime'].includes(movie.type) ? 'series' : 'movie';
             const publicas = this.buildPublicStreams(tipo);
-            this.lastScrapedStreams = [oficial, ...publicas];
+            this.lastScrapedStreams = [...oficiales, ...publicas];
 
-            this.handleExternalStream(oficial);
+            this.handleExternalStream(oficiales[0]);
             this.renderControls();
             return; // ✅ Reproducción directa — no interrumpir con scraping
         }

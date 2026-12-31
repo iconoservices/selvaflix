@@ -7316,6 +7316,7 @@ window.selectTMDBMovie = async (index) => {
   document.getElementById('m-rating').value = m.vote_average || '8.0';
   if (document.getElementById('m-synopsis')) document.getElementById('m-synopsis').value = m.overview || m.synopsis || "";
   document.getElementById('m-embed').value = "";
+  if (typeof window.initAdminLinkLists === 'function') window.initAdminLinkLists(null);
   window.toggleEpisodesCardVisibility();
   _currentEpisodesMap = {};
   _currentEpisodesSeasons = null;
@@ -9816,7 +9817,7 @@ window.editMovie = (id) => {
   document.getElementById('m-imdb-id').value = movie.imdbId || ""; // Operación IMDB-Latino
   document.getElementById('m-embed').value = movie.embed || "";
   document.getElementById('m-download-url').value = movie.downloadUrl || "";
-  if (typeof window.syncAdminLinkStates === 'function') window.syncAdminLinkStates();
+  if (typeof window.initAdminLinkLists === 'function') window.initAdminLinkLists(movie);
   document.getElementById('m-franchise').value = movie.franchise || "";
   document.getElementById('m-preferred-provider').value = movie.preferredProvider || "";
   document.getElementById('m-year').value = (movie.year || '2024').toString().split('-')[0];
@@ -10140,8 +10141,6 @@ async function marcarDisponibilidadFuentes(items) {
       // 1. Obtener IMDb ID si aún no lo tiene
       if (!s.imdbId) {
         try {
-          const extResp = await fetch(`${TMDB_URL}/${s.type === 'movie' ? 'movie' : 'tv'}/${s.tmdbId}/external_ids?api_key=${TMDB_API_KEY}`);
-          const extData = await extResp.json();
           s.imdbId = extData.imdb_id || '';
         } catch (e) {}
       }
@@ -11775,6 +11774,8 @@ window.submitMovieForm = async () => {
     imdbId: document.getElementById('m-imdb-id').value.trim(),
     embed: document.getElementById('m-embed').value.trim(),
     downloadUrl: document.getElementById('m-download-url')?.value.trim() || '',
+    videoLinks: Array.isArray(window._adminVideoLinks) ? window._adminVideoLinks : [],
+    downloadLinks: Array.isArray(window._adminDownloadLinks) ? window._adminDownloadLinks : [],
     franchise: document.getElementById('m-franchise')?.value.trim() || '',
     year: document.getElementById('m-year').value || new Date().getFullYear().toString(),
     rating: document.getElementById('m-rating').value || '7.0',
@@ -11889,6 +11890,7 @@ window.cancelEditMode = () => {
   document.getElementById('m-title').value = '';
   document.getElementById('m-img').value = '';
   document.getElementById('m-embed').value = '';
+  if (typeof window.initAdminLinkLists === 'function') window.initAdminLinkLists(null);
   document.getElementById('drawer-form-title').textContent = 'Untitled Title';
   const cancelBtn = document.getElementById('cancel-edit');
   if (cancelBtn) cancelBtn.style.display = 'none';
@@ -12027,6 +12029,7 @@ window.testEmbedLink = () => {
 
 window.clearEmbedLink = () => {
   document.getElementById('m-embed').value = '';
+  if (typeof window.initAdminLinkLists === 'function') window.initAdminLinkLists(null);
   const preview = document.getElementById('admin-embed-preview');
   if (preview) preview.style.display = 'none';
 };
@@ -12115,61 +12118,259 @@ window.checkAdminPublicServers = () => {
   }).join('') + (isTv ? '<p class="drawer-hint" style="margin-top:4px;">Nota: para series arma la URL con T1E1 por defecto.</p>' : '');
 };
 
-// Sincroniza los estados visuales (Activo / Automático y botón Quitar) de
-// los enlaces de video y descarga en el panel de edición del admin.
+// ─── GESTOR MULTI-ENLACES (VER Y DESCARGAR) EN EL PANEL ADMIN ────────────────
+window._adminVideoLinks = [];
+window._adminDownloadLinks = [];
+window._adminLinkEditIdx = { video: -1, download: -1 };
+
+function _getLinksArr(kind) {
+  return kind === 'download' ? window._adminDownloadLinks : window._adminVideoLinks;
+}
+
+function _setLinksArr(kind, arr) {
+  if (kind === 'download') window._adminDownloadLinks = arr;
+  else window._adminVideoLinks = arr;
+}
+
+function _syncHiddenLinkInputs() {
+  const firstVideo = (window._adminVideoLinks || []).find(l => l && l.active !== false && l.url);
+  const firstDl = (window._adminDownloadLinks || []).find(l => l && l.active !== false && l.url);
+  const embedEl = document.getElementById('m-embed');
+  const dlEl = document.getElementById('m-download-url');
+  if (embedEl) embedEl.value = firstVideo ? firstVideo.url : '';
+  if (dlEl) dlEl.value = firstDl ? firstDl.url : '';
+}
+
+window.initAdminLinkLists = (movie) => {
+  if (movie && Array.isArray(movie.videoLinks)) {
+    window._adminVideoLinks = movie.videoLinks.map((l, i) => ({
+      label: l.label || `Enlace ${i + 1}`,
+      url: (l.url || '').trim(),
+      active: l.active !== false
+    })).filter(l => l.url);
+  } else if (movie && movie.embed && movie.embed.trim()) {
+    window._adminVideoLinks = [{ label: 'Enlace 1', url: movie.embed.trim(), active: true }];
+  } else {
+    window._adminVideoLinks = [];
+  }
+
+  if (movie && Array.isArray(movie.downloadLinks)) {
+    window._adminDownloadLinks = movie.downloadLinks.map((l, i) => ({
+      label: l.label || `Descarga ${i + 1}`,
+      url: (l.url || '').trim(),
+      active: l.active !== false
+    })).filter(l => l.url);
+  } else if (movie && movie.downloadUrl && movie.downloadUrl.trim()) {
+    window._adminDownloadLinks = [{ label: 'Descarga 1', url: movie.downloadUrl.trim(), active: true }];
+  } else {
+    window._adminDownloadLinks = [];
+  }
+
+  window.closeAdminLinkForm('video');
+  window.closeAdminLinkForm('download');
+  _syncHiddenLinkInputs();
+  window.renderAdminLinkList('video');
+  window.renderAdminLinkList('download');
+};
+
 window.syncAdminLinkStates = () => {
-  const dbId = document.getElementById('m-db-id')?.value || '';
-  const movieMem = dbId ? movieDatabase.trending.find(m => m.id === dbId) : null;
+  _syncHiddenLinkInputs();
+  window.renderAdminLinkList('video');
+  window.renderAdminLinkList('download');
+};
 
-  const embedVal = (document.getElementById('m-embed')?.value || '').trim();
-  const savedEmbed = (movieMem?.embed || '').trim();
-  const embedPill = document.getElementById('admin-embed-status-pill');
-  const removeEmbedBtn = document.getElementById('btn-remove-embed');
-  if (embedPill) {
-    if (savedEmbed) {
-      embedPill.textContent = embedVal && embedVal !== savedEmbed ? '● Cambios sin activar' : '● Activo';
-      embedPill.className = 'admin-status-pill ' + (embedVal && embedVal !== savedEmbed ? 'is-pending' : 'is-active');
-    } else if (embedVal) {
-      embedPill.textContent = 'Sin activar';
-      embedPill.className = 'admin-status-pill is-pending';
+window.renderAdminLinkList = (kind) => {
+  const isDl = kind === 'download';
+  const list = _getLinksArr(kind);
+  const container = document.getElementById(isDl ? 'admin-download-links-list' : 'admin-video-links-list');
+  const pill = document.getElementById(isDl ? 'admin-download-status-pill' : 'admin-embed-status-pill');
+
+  const activos = list.filter(l => l.active !== false).length;
+  if (pill) {
+    if (activos > 0) {
+      pill.textContent = activos === 1 ? '● 1 activo' : `● ${activos} activos`;
+      pill.className = 'admin-status-pill is-active';
+    } else if (list.length > 0) {
+      pill.textContent = `${list.length} pausado${list.length > 1 ? 's' : ''}`;
+      pill.className = 'admin-status-pill is-pending';
     } else {
-      embedPill.textContent = 'Automático (Vimeus)';
-      embedPill.className = 'admin-status-pill is-auto';
+      pill.textContent = isDl ? 'Sin descargas' : 'Automático (Vimeus)';
+      pill.className = 'admin-status-pill is-auto';
     }
   }
-  if (removeEmbedBtn) {
-    removeEmbedBtn.style.display = (dbId && (savedEmbed || embedVal)) ? 'inline-flex' : 'none';
+
+  if (!container) return;
+  if (list.length === 0) {
+    container.innerHTML = `<div class="admin-link-empty">${isDl
+      ? 'Vacío por defecto — pulsa <b>+ Agregar</b> si quieres añadir uno o más enlaces de descarga.'
+      : 'Vacío por defecto — usa <b>Vimeus / servidores públicos</b>. Pulsa <b>+ Agregar</b> para añadir enlaces propios.'}</div>`;
+    return;
   }
 
-  const dlVal = (document.getElementById('m-download-url')?.value || '').trim();
-  const savedDl = (movieMem?.downloadUrl || '').trim();
-  const dlPill = document.getElementById('admin-download-status-pill');
-  const removeDlBtn = document.getElementById('btn-remove-download');
-  if (dlPill) {
-    if (savedDl) {
-      dlPill.textContent = dlVal && dlVal !== savedDl ? '● Cambios sin activar' : '● Activo';
-      dlPill.className = 'admin-status-pill ' + (dlVal && dlVal !== savedDl ? 'is-pending' : 'is-active');
-    } else if (dlVal) {
-      dlPill.textContent = 'Sin activar';
-      dlPill.className = 'admin-status-pill is-pending';
-    } else {
-      dlPill.textContent = 'Sin descarga';
-      dlPill.className = 'admin-status-pill is-auto';
-    }
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  container.innerHTML = list.map((item, idx) => {
+    const active = item.active !== false;
+    return `
+      <div class="admin-link-row${active ? '' : ' is-paused'}">
+        <button type="button" class="admin-link-toggle${active ? ' is-on' : ''}"
+          onclick="window.toggleAdminLinkActive('${kind}', ${idx})"
+          title="${active ? 'Desactivar este enlace (sin borrarlo)' : 'Activar este enlace'}">
+          <span class="admin-link-toggle-dot"></span>
+          <span>${active ? 'Activo' : 'Pausado'}</span>
+        </button>
+        <div class="admin-link-info">
+          <div class="admin-link-row-label">${esc(item.label || (isDl ? `Descarga ${idx + 1}` : `Enlace ${idx + 1}`))}</div>
+          <div class="admin-link-row-url" title="${esc(item.url)}">${esc(item.url)}</div>
+        </div>
+        <div class="admin-link-row-actions">
+          <button type="button" class="src-btn src-icon" onclick="window.testAdminLinkItem('${kind}', ${idx})"
+            title="${isDl ? 'Abrir enlace en nueva pestaña' : 'Probar en la vista previa'}">
+            <span class="material-symbols-outlined" style="font-size:16px;">${isDl ? 'open_in_new' : 'play_arrow'}</span>
+          </button>
+          <button type="button" class="src-btn src-icon" onclick="window.openAdminLinkForm('${kind}', ${idx})" title="Editar enlace">
+            <span class="material-symbols-outlined" style="font-size:16px;">edit</span>
+          </button>
+          <button type="button" class="src-btn src-icon src-btn-unprefer" onclick="window.deleteAdminLinkItem('${kind}', ${idx})" title="Borrar enlace">
+            <span class="material-symbols-outlined" style="font-size:16px;">delete</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+};
+
+window.openAdminLinkForm = (kind, editIdx = -1) => {
+  const isDl = kind === 'download';
+  const form = document.getElementById(isDl ? 'admin-download-link-form' : 'admin-video-link-form');
+  const labelInput = document.getElementById(isDl ? 'admin-download-link-label' : 'admin-video-link-label');
+  const urlInput = document.getElementById(isDl ? 'admin-download-link-url' : 'admin-video-link-url');
+  if (!form || !urlInput) return;
+
+  window._adminLinkEditIdx[kind] = editIdx;
+  if (editIdx >= 0) {
+    const item = _getLinksArr(kind)[editIdx];
+    if (labelInput) labelInput.value = item?.label || '';
+    urlInput.value = item?.url || '';
+  } else {
+    if (labelInput) labelInput.value = '';
+    urlInput.value = '';
   }
-  if (removeDlBtn) {
-    removeDlBtn.style.display = (dbId && (savedDl || dlVal)) ? 'inline-flex' : 'none';
+  form.style.display = 'block';
+  urlInput.focus();
+};
+
+window.closeAdminLinkForm = (kind) => {
+  const isDl = kind === 'download';
+  const form = document.getElementById(isDl ? 'admin-download-link-form' : 'admin-video-link-form');
+  if (form) form.style.display = 'none';
+  window._adminLinkEditIdx[kind] = -1;
+};
+
+async function _persistAdminLinks(kind, toastMsg) {
+  _syncHiddenLinkInputs();
+  window.renderAdminLinkList(kind);
+
+  const id = document.getElementById('m-db-id')?.value;
+  if (!id) {
+    if (toastMsg && window.showToast) window.showToast(toastMsg + ' (se guardará al crear el título).', 'info');
+    return;
+  }
+
+  try {
+    const cambio = kind === 'download'
+      ? {
+          downloadLinks: [...window._adminDownloadLinks],
+          downloadUrl: document.getElementById('m-download-url')?.value.trim() || '',
+          updatedAt: Date.now()
+        }
+      : {
+          videoLinks: [...window._adminVideoLinks],
+          embed: document.getElementById('m-embed')?.value.trim() || '',
+          updatedAt: Date.now()
+        };
+    if (kind === 'video' && cambio.embed) cambio.status = 'healthy';
+    await updateDoc(doc(db, "movies", id), cambio);
+    const idx = movieDatabase.trending.findIndex(m => m.id === id);
+    if (idx !== -1) Object.assign(movieDatabase.trending[idx], cambio);
+    invalidarCacheCatalogo();
+    if (toastMsg && window.showToast) window.showToast(toastMsg, 'success');
+  } catch (e) {
+    if (window.showToast) window.showToast('Error guardando enlaces: ' + e.message, 'error');
+  }
+}
+
+window.saveAdminLinkItem = async (kind) => {
+  const isDl = kind === 'download';
+  const labelInput = document.getElementById(isDl ? 'admin-download-link-label' : 'admin-video-link-label');
+  const urlInput = document.getElementById(isDl ? 'admin-download-link-url' : 'admin-video-link-url');
+  let url = (urlInput?.value || '').trim();
+  if (!url) { window.showToast?.('Pega una URL primero.', 'error'); urlInput?.focus(); return; }
+  if (url.includes('<iframe')) {
+    const m = url.match(/src=["']([^"']+)["']/);
+    if (m) url = m[1];
+  }
+
+  const list = [..._getLinksArr(kind)];
+  const editIdx = window._adminLinkEditIdx[kind];
+  const defaultLabel = isDl ? `Descarga ${editIdx >= 0 ? editIdx + 1 : list.length + 1}` : `Servidor ${editIdx >= 0 ? editIdx + 1 : list.length + 1}`;
+  const label = (labelInput?.value || '').trim() || defaultLabel;
+
+  if (editIdx >= 0 && list[editIdx]) {
+    list[editIdx] = { ...list[editIdx], label, url };
+  } else {
+    list.push({ label, url, active: true });
+  }
+  _setLinksArr(kind, list);
+  window.closeAdminLinkForm(kind);
+  await _persistAdminLinks(kind, editIdx >= 0 ? '✓ Enlace actualizado.' : '✓ Enlace agregado y activado.');
+};
+
+window.toggleAdminLinkActive = async (kind, idx) => {
+  const list = [..._getLinksArr(kind)];
+  if (!list[idx]) return;
+  const nuevoEstado = list[idx].active === false;
+  list[idx] = { ...list[idx], active: nuevoEstado };
+  _setLinksArr(kind, list);
+  await _persistAdminLinks(kind, nuevoEstado ? '✓ Enlace activado.' : 'Enlace pausado (no se muestra a usuarios).');
+};
+
+window.deleteAdminLinkItem = async (kind, idx) => {
+  const list = [..._getLinksArr(kind)];
+  if (!list[idx]) return;
+  if (!confirm(`¿Borrar el enlace "${list[idx].label || list[idx].url}"?`)) return;
+  list.splice(idx, 1);
+  _setLinksArr(kind, list);
+  if (kind === 'video' && list.filter(l => l.active !== false).length === 0 && typeof window.stopMiniPlayer === 'function') {
+    window.stopMiniPlayer();
+  }
+  await _persistAdminLinks(kind, 'Enlace borrado.');
+};
+
+window.testAdminLinkItem = (kind, idx) => {
+  const item = _getLinksArr(kind)[idx];
+  if (!item?.url) return;
+  if (kind === 'download') {
+    window.open(item.url, '_blank', 'noopener');
+  } else {
+    window.previewServerLink(item.url);
   }
 };
 
-// "Usar" en un servidor: lo pasa al campo de enlace manual y lo prueba.
-window.usarServidorComoEnlace = (url) => {
-  const embed = document.getElementById('m-embed');
-  if (!embed) return;
-  embed.value = url;
-  window.syncAdminLinkStates();
-  embed.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  window.testEmbedLink();
+// "Usar" en un servidor: lo añade como enlace de video activo y lo prueba.
+window.usarServidorComoEnlace = async (url) => {
+  const list = [...window._adminVideoLinks];
+  const exists = list.findIndex(l => l.url === url);
+  if (exists !== -1) {
+    list[exists].active = true;
+  } else {
+    let label = `Servidor ${list.length + 1}`;
+    try { label = new URL(url).hostname.replace(/^www\./, '').split('.')[0].toUpperCase(); } catch {}
+    list.push({ label, url, active: true });
+  }
+  window._adminVideoLinks = list;
+  await _persistAdminLinks('video', '✓ Servidor agregado a tus enlaces.');
+  window.previewServerLink(url);
 };
 
 // Vista previa embebida (no pestaña nueva): varios servidores (PelisMart,

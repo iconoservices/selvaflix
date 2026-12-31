@@ -8105,3 +8105,158 @@ html.tv-mode .cinepulse-movie-card:focus-visible .cpc-poster::after {
 .admin-servers-panel .src-btn-unprefer:hover {
   background: rgba(255, 82, 82, 0.22);
 }
+
+/* ─── MULTI-ENLACES (LISTA DINÁMICA + FORMULARIO INLINE) ──────────────────── */
+.admin-link-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-tool-add {
+  background: rgba(255, 87, 26, 0.16) !important;
+  border-color: rgba(255, 87, 26, 0.42) !important;
+  color: #ff7a45 !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+}
+
+.btn-tool-add:hover {
+  background: #ff571a !important;
+  border-color: #ff571a !important;
+  color: #0b0b0c !important;
+}
+
+.admin-links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-link-empty {
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.76rem;
+  color: #7c7c84;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.admin-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.admin-link-row.is-paused {
+  opacity: 0.58;
+  border-style: dashed;
+}
+
+.admin-link-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #a1a1aa;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.admin-link-toggle-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #71717a;
+}
+
+.admin-link-toggle.is-on {
+  background: rgba(46, 204, 113, 0.14);
+  border-color: rgba(46, 204, 113, 0.4);
+  color: #2ecc71;
+}
+
+.admin-link-toggle.is-on .admin-link-toggle-dot {
+  background: #2ecc71;
+  box-shadow: 0 0 8px rgba(46, 204, 113, 0.7);
+}
+
+.admin-link-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-link-row-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-link-row.is-paused .admin-link-row-label {
+  text-decoration: line-through;
+  color: #a1a1aa;
+}
+
+.admin-link-row-url {
+  font-size: 0.71rem;
+  color: #7c7c84;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-link-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.admin-link-form {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 87, 26, 0.28);
+}
+
+.admin-link-form-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.admin-link-input-label {
+  flex: 0 1 190px;
+  min-width: 140px;
+}
+
+.admin-link-input-url {
+  flex: 1 1 260px;
+  min-width: 180px;
+}
+
+.admin-link-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

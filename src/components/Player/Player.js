@@ -178,8 +178,10 @@ export const SelvaStream = {
             const ro = new ResizeObserver(() => this.syncFranja());
             const v = modal.querySelector('.video-layout');
             const c = document.getElementById('player-top-controls');
+            const m = document.getElementById('side-vip-menu');
             if (v) ro.observe(v);
             if (c) ro.observe(c);
+            if (m) ro.observe(m);
         }
 
 
@@ -285,11 +287,9 @@ export const SelvaStream = {
                    pantalla completa (no acoplado) sigue deslizando desde la
                    derecha como siempre. */
                 @media all {
-                    /* SIEMPRE VISIBLE (escritorio, tablet y celular): en la pantalla
-                       de la película (acoplado, no expandido) las fuentes están a la
-                       vista debajo de los botones, sin tener que abrirlas. El botón
-                       "FUENTES VIP" y la X ya no hacen falta ahí. En celular ya no
-                       es una hoja que tapa el video. */
+                    /* SIEMPRE VISIBLE ARRIBA DEL VIDEO (escritorio, tablet y celular):
+                       barra compacta de pastillas de servidor en una sola fila encima
+                       del reproductor — ocupa mínimo espacio vertical. */
                     .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu {
                         display: block;
                         visibility: visible;
@@ -299,63 +299,107 @@ export const SelvaStream = {
                         position: static;
                         width: 100%;
                         height: auto;
-                        max-height: 300px;
-                        order: 1;
-                        border-left: none;
-                        border: 1px solid rgba(255,255,255,0.1);
-                        border-radius: 12px;
-                        /* deja libre la franja de botones entre el video y el
-                           panel: los botones se quedan pegados al video */
-                        margin-top: var(--strip-h, 52px);
-                        padding: 14px 16px 10px;
+                        max-height: none;
+                        order: -1;
+                        background: transparent;
+                        border: none;
+                        border-radius: 0;
+                        box-shadow: none;
+                        margin: 0 0 10px 0;
+                        padding: 0;
                         transition: none;
                     }
                     /* La fila de botones y la flecha se anclan justo debajo del
-                       video (--video-h lo mide syncFranja) y no al fondo del modal. */
+                       video (--video-h = offsetTop + offsetHeight en syncFranja). */
                     .player-modal.player-acoplado:not(.player-expandido) .player-top-controls,
                     .player-modal.player-acoplado:not(.player-expandido) .player-back-arrow {
                         bottom: auto !important;
-                        top: calc(var(--video-h, 349px) + 8px) !important;
+                        top: calc(var(--video-h, 390px) + 10px) !important;
                     }
-                    /* La franja reservada de abajo ya no hace falta: la ocupa el panel */
+                    /* Espacio inferior reservado para la franja de controles debajo del video */
                     .player-modal.player-acoplado:not(.player-expandido) {
-                        padding-bottom: 8px;
+                        padding-bottom: var(--strip-h, 52px);
                     }
-                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-menu-header {
-                        margin-bottom: 6px;
-                        padding-bottom: 8px;
-                    }
-                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-menu-header button,
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-menu-header,
                     .player-modal.player-acoplado:not(.player-expandido) #floating-sources-btn {
-                        display: none !important; /* la X trae display inline: hace falta !important */
+                        display: none !important;
                     }
-                    /* Las fuentes en columnas en vez de una lista larga */
+                    /* Fila horizontal compacta de servidores (estilo pastillas) */
                     .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu #vip-menu-list {
-                        display: grid;
-                        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-                        column-gap: 14px;
+                        display: flex;
+                        flex-wrap: nowrap;
+                        align-items: center;
+                        gap: 8px;
+                        overflow-x: auto;
+                        scrollbar-width: none;
+                        padding: 2px 0;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu #vip-menu-list::-webkit-scrollbar {
+                        display: none;
                     }
                     .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .stream-card-vip {
-                        padding: 10px 8px;
-                        border-radius: 8px;
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        flex-shrink: 0;
+                        padding: 7px 14px;
+                        border-radius: 10px;
+                        background: rgba(255, 255, 255, 0.05);
+                        border: 1px solid rgba(255, 255, 255, 0.1);
+                        margin: 0;
+                        white-space: nowrap;
+                        transition: background 0.15s, border-color 0.15s, color 0.15s;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .stream-card-vip:hover {
+                        background: rgba(255, 255, 255, 0.1) !important;
+                        border-color: rgba(255, 255, 255, 0.22) !important;
+                        transform: none;
+                        box-shadow: none;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .stream-card-vip.is-playing {
+                        background: rgba(46, 204, 113, 0.12) !important;
+                        border-color: #2ecc71 !important;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-card-head {
+                        margin: 0;
+                        gap: 8px;
+                        align-items: center;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-provider {
+                        font-size: 0.82rem;
+                        font-weight: 700;
+                        color: #d4d4d8;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .stream-card-vip.is-playing .vip-provider {
+                        color: #2ecc71;
+                    }
+                    /* En la barra compacta ocultamos idioma/formato/externo para ahorrar espacio */
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-lang,
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-meta,
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-tag-external {
+                        display: none !important;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-tag {
+                        padding: 2px 8px;
+                        font-size: 0.66rem;
+                        border-radius: 999px;
+                        font-weight: 700;
+                    }
+                    .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-tag-best {
+                        background: rgba(0, 0, 0, 0.55);
+                        color: #e4e4e7;
+                        border: 1px solid rgba(46, 204, 113, 0.35);
                     }
                     @media (max-width: 600px) {
-                        .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu #vip-menu-list {
-                            /* 3 por fila también en celular (nombre arriba, la
-                               etiqueta baja debajo si no cabe al lado) */
-                            grid-template-columns: repeat(3, minmax(0, 1fr));
-                            column-gap: 6px;
+                        .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu {
+                            padding: 0 10px;
+                            margin: 0 0 8px 0;
                         }
                         .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .stream-card-vip {
-                            padding: 8px 5px;
+                            padding: 6px 11px;
                         }
                         .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu .vip-provider {
-                            font-size: 0.78rem;
-                        }
-                        .player-modal.player-acoplado:not(.player-expandido) #side-vip-menu {
-                            max-height: none;
-                            padding: 12px 10px 6px;
-                            margin-top: var(--strip-h, 100px);
+                            font-size: 0.76rem;
                         }
                     }
                     .player-modal.player-acoplado .video-layout {
@@ -1252,9 +1296,9 @@ export const SelvaStream = {
         const layout = document.querySelector('#player-modal .video-layout');
         const modal = layout?.closest('.player-modal');
         if (!modal) return;
-        modal.style.setProperty('--video-h', layout.offsetHeight + 'px');
+        modal.style.setProperty('--video-h', (layout.offsetTop + layout.offsetHeight) + 'px');
         const franja = document.getElementById('player-top-controls');
-        if (franja) modal.style.setProperty('--strip-h', (franja.offsetHeight + 16) + 'px');
+        if (franja) modal.style.setProperty('--strip-h', (franja.offsetHeight + 18) + 'px');
     },
 
     toggleVipMenu() {
@@ -1372,7 +1416,7 @@ export const SelvaStream = {
                     // eso etiquetaba a cualquiera que llegara primero, no siempre al
                     // mejor. Vimeus se comporta mejor y con menos publicidad que el
                     // resto, así que la etiqueta va atada a ella, no a la posición.
-                    else if (s.providerName === 'Vimeus') tagHtml = `<span class="vip-tag vip-tag-best">⭐ MEJOR CALIDAD</span>`;
+                    else if (s.providerName === 'Vimeus') tagHtml = `<span class="vip-tag vip-tag-best">Recomendado</span>`;
                     // El resto (FlixLatam, RepelisHD, DiPelis) son sitios de
                     // terceros con su propia publicidad/popups — se avisa para
                     // que no sorprenda si aparece algo raro al tocarlas.
@@ -1385,7 +1429,7 @@ export const SelvaStream = {
                              onclick='if(event.target.closest("button")) return; SelvaStream.toggleVipMenu(); SelvaStream.elegirFuenteManual(${realIndex === -1 ? JSON.stringify(s).replace(/'/g, "&apos;") : `SelvaStream.lastScrapedStreams[${realIndex}]`})'>
                             <div class="vip-card-head">
                                 <span class="vip-provider">${s.providerName || 'SERVIDOR'}</span>
-                                ${isPlaying ? `<span class="vip-tag vip-tag-playing">● VIENDO</span>` : tagHtml}
+                                ${s.providerName === 'Vimeus' ? tagHtml : (isPlaying ? `<span class="vip-tag vip-tag-playing">● VIENDO</span>` : tagHtml)}
                             </div>
                             <div class="vip-lang">${langLabel}</div>
                             <div class="vip-meta">
@@ -1399,6 +1443,7 @@ export const SelvaStream = {
                         </div>
                     `;
                 }).join('');
+                requestAnimationFrame(() => this.syncFranja());
             }
         } else {
             if (vipMenuList) {

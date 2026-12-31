@@ -2449,78 +2449,109 @@
               </div>
             </div>
 
-            <!-- PASO 2 · Tu enlace de video -->
+            <!-- PASO 2 · Enlaces y fuentes de video -->
             <div class="drawer-card source-file-card single-only">
-              <h3 class="drawer-card-title">
-                <span class="step-num">2</span> Tu enlace de video
-              </h3>
-
-              <div class="form-group">
-                <label>Pega el enlace (embed, M3U8 o URL directa)</label>
-                <div class="link-row">
-                  <input type="url" id="m-embed" class="form-control" placeholder="https://...">
-                  <button type="button" class="btn-tool btn-tool-primary" onclick="window.testEmbedLink()"
-                    title="Verlo en la vista previa de la derecha">
-                    <span class="material-symbols-outlined">play_arrow</span> Probar
-                  </button>
-                  <!-- Solo al editar: guarda ya este enlace como el manual de la
-                       peli. Al agregar no hace falta: lo guarda "Guardar Cambios". -->
-                  <button type="button" class="btn-tool edit-only" onclick="window.setAdminPriorityFromDrawer()"
-                    title="Guarda ya mismo este enlace como el principal de la peli">
-                    <span class="material-symbols-outlined">lock</span> Fijar
-                  </button>
-                </div>
-                <p class="drawer-hint">Pega tu enlace (o usa uno de los servidores de abajo) y pulsa <b>Probar</b> para
-                  verlo a la derecha. Si lo dejas vacío, la peli usa las fuentes automáticas (Vimeus / Respaldo).</p>
+              <div class="admin-section-top">
+                <h3 class="drawer-card-title" style="margin:0;">
+                  <span class="step-num">2</span> Enlaces y fuentes
+                </h3>
+                <span class="admin-section-sub">Controla qué enlace ven los usuarios</span>
               </div>
 
-              <!-- Servidores y descarga, a la vista (sin plegar), en orden:
-                   enlace → de dónde sacar uno → descarga. -->
-              <div class="drawer-more-options">
+              <!-- Bloque 1: Enlace de video propio -->
+              <div class="admin-link-panel">
+                <div class="admin-link-head">
+                  <div class="admin-link-title-group">
+                    <span class="material-symbols-outlined admin-link-icon">smart_display</span>
+                    <div>
+                      <div class="admin-link-label">Enlace de video propio</div>
+                      <div class="admin-link-desc">Embed, M3U8 o URL directa. Si está activo, se reproduce primero.</div>
+                    </div>
+                  </div>
+                  <span id="admin-embed-status-pill" class="admin-status-pill is-auto">Automático</span>
+                </div>
 
-                <div class="form-group" style="margin-bottom:10px;">
-                  <label>¿No tienes enlace? Búscalo aquí <small style="color:#666;">(pulsa "Usar" para pasarlo
-                      arriba)</small></label>
-                  <div class="tool-grid">
-                    <button type="button" class="btn-tool" onclick="window.checkAdminPublicServers()">
-                      <span class="material-symbols-outlined">dns</span> Servidores públicos
+                <div class="link-row admin-link-controls">
+                  <input type="url" id="m-embed" class="form-control" placeholder="https://... (deja vacío para usar Vimeus / automáticos)"
+                    oninput="window.syncAdminLinkStates?.()">
+                  <button type="button" class="btn-tool btn-tool-primary" onclick="window.testEmbedLink()"
+                    title="Probar este enlace en la vista previa de la derecha">
+                    <span class="material-symbols-outlined">play_arrow</span> Probar
+                  </button>
+                  <button type="button" id="btn-activate-embed" class="btn-tool btn-tool-success edit-only" onclick="window.setAdminPriorityFromDrawer()"
+                    title="Activar y guardar este enlace como principal">
+                    <span class="material-symbols-outlined">check_circle</span> Activar
+                  </button>
+                  <button type="button" id="btn-remove-embed" class="btn-tool btn-tool-danger edit-only" onclick="window.clearAdminEmbedFromDrawer()"
+                    title="Quitar el enlace propio y volver a fuentes automáticas (Vimeus / Respaldo)" style="display:none;">
+                    <span class="material-symbols-outlined">delete</span> Quitar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bloque 2: Enlace de descarga -->
+              <div class="admin-link-panel">
+                <div class="admin-link-head">
+                  <div class="admin-link-title-group">
+                    <span class="material-symbols-outlined admin-link-icon">download</span>
+                    <div>
+                      <div class="admin-link-label">Enlace de descarga <small style="color:#777; font-weight:500;">(opcional)</small></div>
+                      <div class="admin-link-desc">Archivo directo (MP4/M3U8) para el botón DESCARGAR del usuario.</div>
+                    </div>
+                  </div>
+                  <span id="admin-download-status-pill" class="admin-status-pill is-auto">Sin descarga</span>
+                </div>
+
+                <div class="link-row admin-link-controls">
+                  <input type="url" id="m-download-url" class="form-control" placeholder="https://... (archivo descargable directo)"
+                    oninput="window.syncAdminLinkStates?.()">
+                  <button type="button" class="btn-tool"
+                    onclick="const u=document.getElementById('m-download-url').value.trim(); if(u) window.open(u, '_blank', 'noopener');"
+                    title="Abrir para probar">
+                    <span class="material-symbols-outlined">open_in_new</span> Abrir
+                  </button>
+                  <button type="button" id="btn-activate-download" class="btn-tool btn-tool-success edit-only" onclick="window.setDownloadUrlFromDrawer()"
+                    title="Activar y guardar este enlace de descarga">
+                    <span class="material-symbols-outlined">check_circle</span> Activar
+                  </button>
+                  <button type="button" id="btn-remove-download" class="btn-tool btn-tool-danger edit-only" onclick="window.clearDownloadUrlFromDrawer()"
+                    title="Quitar el enlace de descarga" style="display:none;">
+                    <span class="material-symbols-outlined">delete</span> Quitar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Bloque 3: Servidores públicos y búsqueda -->
+              <div class="admin-link-panel admin-servers-panel">
+                <div class="admin-link-head" style="margin-bottom:10px;">
+                  <div class="admin-link-title-group">
+                    <span class="material-symbols-outlined admin-link-icon">dns</span>
+                    <div>
+                      <div class="admin-link-label">Servidores públicos de respaldo</div>
+                      <div class="admin-link-desc">Pulsa <b>Usar</b> para pasarlo arriba o <b>Preferir</b> para priorizarlo.</div>
+                    </div>
+                  </div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button type="button" class="btn-tool" onclick="window.checkAdminPublicServers()" style="height:32px; padding:0 10px; font-size:0.75rem;">
+                      <span class="material-symbols-outlined" style="font-size:15px;">refresh</span> Servidores
                     </button>
-                    <button type="button" class="btn-tool" onclick="window.runAdminScraper()">
-                      <span class="material-symbols-outlined">search</span> Buscar torrents
+                    <button type="button" class="btn-tool" onclick="window.runAdminScraper()" style="height:32px; padding:0 10px; font-size:0.75rem;">
+                      <span class="material-symbols-outlined" style="font-size:15px;">search</span> Torrents
                     </button>
                   </div>
                 </div>
 
                 <div id="drawer-public-servers-list"
-                  style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto; padding-right:4px; margin-bottom:12px;">
+                  style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto; padding-right:2px;">
                 </div>
 
                 <!-- Enlaces Encontrados / Scrapeados (Debrid / Automáticos) -->
-                <div id="drawer-scraped-links-section" style="display:none; margin-top:10px;">
+                <div id="drawer-scraped-links-section" style="display:none; margin-top:12px;">
                   <label class="drawer-advanced-label">🍿 Enlaces Autodetectados (Torrents / Directos)</label>
                   <div id="drawer-scraped-links-list"
                     style="display:flex; flex-direction:column; gap:6px; max-height:180px; overflow-y:auto; padding-right:4px; margin-top:4px;">
                     <!-- Inyectado dinámicamente -->
                   </div>
-                </div>
-
-                <div class="form-group" style="margin-top:12px; margin-bottom:0;">
-                  <label>Enlace de descarga <small style="color:#666;">(opcional, MP4/M3U8 directo)</small></label>
-                  <div class="link-row">
-                    <input type="url" id="m-download-url" class="form-control"
-                      placeholder="https://... (archivo descargable directo)">
-                    <button type="button" class="btn-tool"
-                      onclick="window.open(document.getElementById('m-download-url').value.trim(), '_blank', 'noopener')"
-                      title="Abrir para probar">
-                      <span class="material-symbols-outlined">open_in_new</span> Abrir
-                    </button>
-                    <button type="button" class="btn-tool edit-only" onclick="window.setDownloadUrlFromDrawer()"
-                      title="Guarda ya mismo este link de descarga">
-                      <span class="material-symbols-outlined">lock</span> Fijar
-                    </button>
-                  </div>
-                  <p class="drawer-hint">Alimenta el botón "DESCARGAR" que ve el usuario. Tiene que ser un archivo
-                    directo (no un iframe/embed).</p>
                 </div>
               </div>
 

@@ -9816,6 +9816,7 @@ window.editMovie = (id) => {
   document.getElementById('m-imdb-id').value = movie.imdbId || ""; // Operación IMDB-Latino
   document.getElementById('m-embed').value = movie.embed || "";
   document.getElementById('m-download-url').value = movie.downloadUrl || "";
+  if (typeof window.syncAdminLinkStates === 'function') window.syncAdminLinkStates();
   document.getElementById('m-franchise').value = movie.franchise || "";
   document.getElementById('m-preferred-provider').value = movie.preferredProvider || "";
   document.getElementById('m-year').value = (movie.year || '2024').toString().split('-')[0];
@@ -12095,20 +12096,70 @@ window.checkAdminPublicServers = () => {
     const esActual = srv.providerName === actual;
     return `
     <div class="src-row${esActual ? ' is-current' : ''}">
-      <span class="src-name">${srv.name}</span>
+      <div class="src-name-wrap">
+        <span class="src-name">${srv.name}</span>
+        ${esActual ? '<span class="src-badge">★ Preferido</span>' : ''}
+      </div>
       <div class="src-actions">
-        <button type="button" class="src-btn" onclick="window.usarServidorComoEnlace('${srv.url}')" title="Poner este link en tu enlace de video y probarlo">↑ Usar</button>
-        <button type="button" class="src-btn src-icon" onclick="window.previewServerLink('${srv.url}')" title="Vista previa (abre embebido)">👁️</button>
+        <button type="button" class="src-btn src-btn-use" onclick="window.usarServidorComoEnlace('${srv.url}')" title="Poner este link arriba y probarlo">↑ Usar</button>
+        <button type="button" class="src-btn src-icon" onclick="window.previewServerLink('${srv.url}')" title="Vista previa embebida">👁️</button>
         <button type="button" class="src-btn src-icon" onclick="window.copyServerLink('${srv.url}')" title="Copiar link">📋</button>
-        ${srv.searchUrl ? `<button type="button" class="src-btn src-icon" onclick="window.open('${srv.searchUrl}', '_blank', 'noopener')" title="Buscar en el sitio real">🔍</button>` : ''}
-        <button type="button" class="src-btn" onclick="window.selvaExecuteDirectExport(document.getElementById('m-db-id').value, '${srv.providerName.toLowerCase()}')" title="Extraer link real y subir a tu cuenta de VOE.sx">📤 VOE</button>
+        ${srv.searchUrl ? `<button type="button" class="src-btn src-icon" onclick="window.open('${srv.searchUrl}', '_blank', 'noopener')" title="Buscar en el sitio">🔍</button>` : ''}
+        <button type="button" class="src-btn" onclick="window.selvaExecuteDirectExport(document.getElementById('m-db-id').value, '${srv.providerName.toLowerCase()}')" title="Exportar a VOE.sx">VOE</button>
         ${esActual
-          ? '<span class="src-badge">✓ Preferido</span>'
-          : `<button type="button" class="src-btn src-btn-primary" onclick="window.preferirServidorPublico('${srv.providerName}')" title="Que el reproductor arranque por este servidor">⭐ Preferir</button>`}
+          ? `<button type="button" class="src-btn src-btn-unprefer" onclick="window.preferirServidorPublico('')" title="Quitar preferencia (vuelve al orden automático)">✕ Quitar</button>`
+          : `<button type="button" class="src-btn src-btn-primary" onclick="window.preferirServidorPublico('${srv.providerName}')" title="Que el reproductor arranque por este servidor">★ Preferir</button>`}
       </div>
     </div>
   `;
-  }).join('') + (isTv ? '<p class="drawer-hint">Nota: para series arma la URL con T1E1 por defecto, igual que el link manual.</p>' : '');
+  }).join('') + (isTv ? '<p class="drawer-hint" style="margin-top:4px;">Nota: para series arma la URL con T1E1 por defecto.</p>' : '');
+};
+
+// Sincroniza los estados visuales (Activo / Automático y botón Quitar) de
+// los enlaces de video y descarga en el panel de edición del admin.
+window.syncAdminLinkStates = () => {
+  const dbId = document.getElementById('m-db-id')?.value || '';
+  const movieMem = dbId ? movieDatabase.trending.find(m => m.id === dbId) : null;
+
+  const embedVal = (document.getElementById('m-embed')?.value || '').trim();
+  const savedEmbed = (movieMem?.embed || '').trim();
+  const embedPill = document.getElementById('admin-embed-status-pill');
+  const removeEmbedBtn = document.getElementById('btn-remove-embed');
+  if (embedPill) {
+    if (savedEmbed) {
+      embedPill.textContent = embedVal && embedVal !== savedEmbed ? '● Cambios sin activar' : '● Activo';
+      embedPill.className = 'admin-status-pill ' + (embedVal && embedVal !== savedEmbed ? 'is-pending' : 'is-active');
+    } else if (embedVal) {
+      embedPill.textContent = 'Sin activar';
+      embedPill.className = 'admin-status-pill is-pending';
+    } else {
+      embedPill.textContent = 'Automático (Vimeus)';
+      embedPill.className = 'admin-status-pill is-auto';
+    }
+  }
+  if (removeEmbedBtn) {
+    removeEmbedBtn.style.display = (dbId && (savedEmbed || embedVal)) ? 'inline-flex' : 'none';
+  }
+
+  const dlVal = (document.getElementById('m-download-url')?.value || '').trim();
+  const savedDl = (movieMem?.downloadUrl || '').trim();
+  const dlPill = document.getElementById('admin-download-status-pill');
+  const removeDlBtn = document.getElementById('btn-remove-download');
+  if (dlPill) {
+    if (savedDl) {
+      dlPill.textContent = dlVal && dlVal !== savedDl ? '● Cambios sin activar' : '● Activo';
+      dlPill.className = 'admin-status-pill ' + (dlVal && dlVal !== savedDl ? 'is-pending' : 'is-active');
+    } else if (dlVal) {
+      dlPill.textContent = 'Sin activar';
+      dlPill.className = 'admin-status-pill is-pending';
+    } else {
+      dlPill.textContent = 'Sin descarga';
+      dlPill.className = 'admin-status-pill is-auto';
+    }
+  }
+  if (removeDlBtn) {
+    removeDlBtn.style.display = (dbId && (savedDl || dlVal)) ? 'inline-flex' : 'none';
+  }
 };
 
 // "Usar" en un servidor: lo pasa al campo de enlace manual y lo prueba.
@@ -12116,6 +12167,7 @@ window.usarServidorComoEnlace = (url) => {
   const embed = document.getElementById('m-embed');
   if (!embed) return;
   embed.value = url;
+  window.syncAdminLinkStates();
   embed.scrollIntoView({ behavior: 'smooth', block: 'center' });
   window.testEmbedLink();
 };
@@ -12150,46 +12202,94 @@ window.preferirServidorPublico = async (providerName) => {
   const id = document.getElementById('m-db-id').value;
   if (!id) { window.showToast('Necesitas guardar la película primero (falta el ID).', 'error'); return; }
   try {
-    await updateDoc(doc(db, "movies", id), { preferredProvider: providerName, updatedAt: Date.now() });
-    document.getElementById('m-preferred-provider').value = providerName;
-    window.checkAdminPublicServers(); // Re-renderiza: el elegido sube y se marca "✓ Actual"
-    window.showToast(`⭐ ${providerName} fijado como servidor preferido.`, 'success');
+    const nuevo = providerName || '';
+    const cambio = { preferredProvider: nuevo, updatedAt: Date.now() };
+    await updateDoc(doc(db, "movies", id), cambio);
+    const idx = movieDatabase.trending.findIndex(m => m.id === id);
+    if (idx !== -1) Object.assign(movieDatabase.trending[idx], cambio);
+    invalidarCacheCatalogo();
+    document.getElementById('m-preferred-provider').value = nuevo;
+    window.checkAdminPublicServers();
+    window.showToast(nuevo ? `★ ${nuevo} activado como servidor preferido.` : 'Servidor preferido quitado (vuelve al orden automático).', 'success');
   } catch (e) {
-    window.showToast('Error al preferir servidor: ' + e.message, 'error');
+    window.showToast('Error al actualizar servidor preferido: ' + e.message, 'error');
   }
 };
 
 window.setAdminPriorityFromDrawer = async () => {
   const id = document.getElementById('m-db-id').value;
   const url = document.getElementById('m-embed').value.trim();
-  if (!url) { window.showToast('Pega un enlace primero.', 'error'); return; }
+  if (!url) { window.showToast('Pega un enlace primero (o usa "Quitar" para volver a automático).', 'error'); return; }
   if (!id) { window.showToast('Esta peli aún no está guardada: usa "Guardar Cambios".', 'error'); return; }
   try {
     const cambio = { embed: url, status: 'healthy', updatedAt: Date.now() };
     await updateDoc(doc(db, "movies", id), cambio);
-    // Reflejarlo ya en memoria: si no, la ficha seguía sin el enlace fijado
-    // hasta que llegara un catálogo nuevo del Worker.
     const idxFijado = movieDatabase.trending.findIndex(m => m.id === id);
     if (idxFijado !== -1) Object.assign(movieDatabase.trending[idxFijado], cambio);
     invalidarCacheCatalogo();
     document.getElementById('m-status').value = 'healthy';
-    window.showToast('🔒 Enlace fijado con éxito.', 'success');
+    window.syncAdminLinkStates();
+    window.showToast('✓ Enlace propio activado.', 'success');
   } catch(e) { window.showToast('Error: ' + e.message, 'error'); }
 };
 
-// Igual que "Fijar Enlace" para el video, pero para el link de descarga:
-// guarda ya mismo solo ese campo en Firestore, sin pasar por todo el
-// formulario — así se puede pegar un link y probarlo al toque en la ficha
-// del usuario, sin tener que completar/guardar el resto de los campos.
+window.clearAdminEmbedFromDrawer = async () => {
+  const id = document.getElementById('m-db-id').value;
+  const embedInput = document.getElementById('m-embed');
+  if (!id) {
+    if (embedInput) embedInput.value = '';
+    window.syncAdminLinkStates();
+    return;
+  }
+  if (!confirm('¿Quitar el enlace propio de video?\n\nLa película volverá a reproducirse con las fuentes automáticas (Vimeus / Respaldo).')) return;
+  try {
+    const cambio = { embed: '', updatedAt: Date.now() };
+    await updateDoc(doc(db, "movies", id), cambio);
+    const idx = movieDatabase.trending.findIndex(m => m.id === id);
+    if (idx !== -1) Object.assign(movieDatabase.trending[idx], cambio);
+    invalidarCacheCatalogo();
+    if (embedInput) embedInput.value = '';
+    if (typeof window.stopMiniPlayer === 'function') window.stopMiniPlayer();
+    window.syncAdminLinkStates();
+    window.showToast('Enlace propio quitado — ahora usa fuentes automáticas.', 'success');
+  } catch(e) { window.showToast('Error al quitar enlace: ' + e.message, 'error'); }
+};
+
 window.setDownloadUrlFromDrawer = async () => {
   const id = document.getElementById('m-db-id').value;
   const url = document.getElementById('m-download-url').value.trim();
   if (!id) { window.showToast('Necesitas guardar la película primero (falta el ID).', 'error'); return; }
-  if (!url) { window.showToast('Pegá un link de descarga primero.', 'error'); return; }
+  if (!url) { window.showToast('Pega un link de descarga primero.', 'error'); return; }
   try {
-    await updateDoc(doc(db, "movies", id), { downloadUrl: url, updatedAt: Date.now() });
-    window.showToast('⬇️ Link de descarga fijado con éxito.', 'success');
+    const cambio = { downloadUrl: url, updatedAt: Date.now() };
+    await updateDoc(doc(db, "movies", id), cambio);
+    const idx = movieDatabase.trending.findIndex(m => m.id === id);
+    if (idx !== -1) Object.assign(movieDatabase.trending[idx], cambio);
+    invalidarCacheCatalogo();
+    window.syncAdminLinkStates();
+    window.showToast('✓ Enlace de descarga activado.', 'success');
   } catch(e) { window.showToast('Error: ' + e.message, 'error'); }
+};
+
+window.clearDownloadUrlFromDrawer = async () => {
+  const id = document.getElementById('m-db-id').value;
+  const dlInput = document.getElementById('m-download-url');
+  if (!id) {
+    if (dlInput) dlInput.value = '';
+    window.syncAdminLinkStates();
+    return;
+  }
+  if (!confirm('¿Quitar el enlace de descarga de este título?')) return;
+  try {
+    const cambio = { downloadUrl: '', updatedAt: Date.now() };
+    await updateDoc(doc(db, "movies", id), cambio);
+    const idx = movieDatabase.trending.findIndex(m => m.id === id);
+    if (idx !== -1) Object.assign(movieDatabase.trending[idx], cambio);
+    invalidarCacheCatalogo();
+    if (dlInput) dlInput.value = '';
+    window.syncAdminLinkStates();
+    window.showToast('Enlace de descarga quitado.', 'success');
+  } catch(e) { window.showToast('Error al quitar descarga: ' + e.message, 'error'); }
 };
 
 // Movie Form Submit (Add or Update) – legacy form submit listener

@@ -7948,3 +7948,160 @@ html.tv-mode .cinepulse-movie-card:focus-visible .cpc-poster::after {
     align-items: flex-start;
   }
 }
+
+/* ─── REDISEÑO ADMIN: ENLACES Y FUENTES DE VIDEO ───────────────────────────── */
+.admin-section-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-section-sub {
+  font-size: 0.74rem;
+  color: #7c7c84;
+}
+
+.admin-link-panel {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.admin-link-panel:last-child {
+  margin-bottom: 0;
+}
+
+.admin-link-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.admin-link-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.admin-link-icon {
+  font-size: 20px;
+  color: #ff6d38;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+
+.admin-link-label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f4f4f5;
+  line-height: 1.25;
+}
+
+.admin-link-desc {
+  font-size: 0.73rem;
+  color: #8b8b94;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.admin-status-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.admin-status-pill.is-active {
+  background: rgba(46, 204, 113, 0.14);
+  color: #2ecc71;
+  border: 1px solid rgba(46, 204, 113, 0.35);
+}
+
+.admin-status-pill.is-pending {
+  background: rgba(255, 167, 38, 0.14);
+  color: #ffb74d;
+  border: 1px solid rgba(255, 167, 38, 0.35);
+}
+
+.admin-status-pill.is-auto {
+  background: rgba(255, 255, 255, 0.06);
+  color: #a1a1aa;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.admin-link-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.admin-link-controls .form-control {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.btn-tool-success {
+  background: rgba(46, 204, 113, 0.14) !important;
+  border-color: rgba(46, 204, 113, 0.38) !important;
+  color: #2ecc71 !important;
+}
+
+.btn-tool-success:hover {
+  background: rgba(46, 204, 113, 0.24) !important;
+  border-color: #2ecc71 !important;
+}
+
+.btn-tool-danger {
+  background: rgba(255, 82, 82, 0.1) !important;
+  border-color: rgba(255, 82, 82, 0.32) !important;
+  color: #ff6b6b !important;
+}
+
+.btn-tool-danger:hover {
+  background: rgba(255, 82, 82, 0.22) !important;
+  border-color: #ff6b6b !important;
+}
+
+.admin-servers-panel .src-row {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-servers-panel .src-row.is-current {
+  border-color: rgba(255, 109, 56, 0.45);
+  background: rgba(255, 109, 56, 0.07);
+}
+
+.admin-servers-panel .src-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-servers-panel .src-btn-unprefer {
+  background: rgba(255, 82, 82, 0.12);
+  border-color: rgba(255, 82, 82, 0.3);
+  color: #ff6b6b;
+}
+
+.admin-servers-panel .src-btn-unprefer:hover {
+  background: rgba(255, 82, 82, 0.22);
+}

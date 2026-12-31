@@ -264,51 +264,80 @@
   </nav>
 
   <nav class="mobile-nav-cinepulse">
-    <button id="btn-nav-home" onclick="window.goToHome()" class="nav-item nav-item-cinepulse active">
+    <button id="btn-nav-home" onclick="window.closeMobileSearch(); window.goToHome()" class="nav-item nav-item-cinepulse active" aria-label="Inicio">
       <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
       <span>Inicio</span>
     </button>
-    <button id="btn-nav-movies" onclick="window.setFilter('movies')" class="nav-item nav-item-cinepulse">
-      <span class="material-symbols-outlined">movie</span>
-      <span>Peliculas</span>
+    <button id="btn-nav-search" onclick="window.openMobileSearch()" class="nav-item nav-item-cinepulse" aria-label="Explorar">
+      <span class="material-symbols-outlined">search</span>
+      <span>Explorar</span>
     </button>
-    <button id="btn-nav-series" onclick="window.setFilter('series')" class="nav-item nav-item-cinepulse">
-      <span class="material-symbols-outlined">live_tv</span>
-      <span>Series</span>
-    </button>
-    <button id="btn-nav-anime" onclick="window.setFilter('anime')" class="nav-item nav-item-cinepulse">
-      <span class="material-symbols-outlined">bolt</span>
-      <span>Anime</span>
-    </button>
-    <button id="btn-nav-live" onclick="window.setFilter('live')" class="nav-item nav-item-cinepulse">
+    <button id="btn-nav-live" onclick="window.closeMobileSearch(); window.setFilter('live')" class="nav-item nav-item-cinepulse" aria-label="En Vivo">
       <span class="material-symbols-outlined">sensors</span>
       <span>En Vivo</span>
     </button>
-    <button id="btn-nav-franquicias" onclick="window.setFilter('colecciones')" class="nav-item nav-item-cinepulse">
-      <span class="material-symbols-outlined">collections_bookmark</span>
-      <span>Colecciones</span>
-    </button>
-    <button id="btn-nav-search" onclick="window.openMobileSearch()" class="nav-item nav-item-cinepulse">
-      <span class="material-symbols-outlined">search</span>
-      <span>Buscar</span>
-    </button>
-    <button id="btn-nav-mylist" onclick="window.goToMyList()" class="nav-item nav-item-cinepulse">
-      <span class="material-symbols-outlined">bookmark</span>
+    <button id="btn-nav-mylist" onclick="window.closeMobileSearch(); window.goToMyList()" class="nav-item nav-item-cinepulse" aria-label="Mi Lista">
+      <span class="material-symbols-outlined">favorite</span>
       <span>Mi Lista</span>
     </button>
   </nav>
 
-  <!-- 🔍 Buscador móvil (overlay a ancho completo) -->
-  <div id="mobile-search-bar">
-    <span class="material-symbols-outlined" style="color: var(--primary); font-size: 22px;">search</span>
-    <input type="text" id="mobile-search-input" placeholder="Buscar películas, series..." autocomplete="off"
-      spellcheck="false">
-    <select class="year-filter-select cinepulse-year-select year-filter-mobile" onchange="window.setYear(this.value)">
-      <option value="">Año</option>
-    </select>
-    <button id="mobile-search-close" onclick="window.closeMobileSearch()" aria-label="Cerrar búsqueda">
-      <span class="material-symbols-outlined">close</span>
-    </button>
+  <!-- 🔍 Pantalla EXPLORAR / Buscar móvil -->
+  <div id="mobile-explore-view" class="mobile-explore-view" style="display: none;">
+    <div class="explore-sticky-top">
+      <div class="explore-header">
+        <span class="explore-title">EXPLORAR</span>
+        <button type="button" class="explore-close-btn" onclick="window.closeMobileSearch()" aria-label="Cerrar explorar">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="explore-search-box">
+        <span class="material-symbols-outlined explore-search-icon">search</span>
+        <input type="text" id="mobile-search-input" placeholder="Buscar películas, series, anime..." autocomplete="off"
+          spellcheck="false" oninput="window.setExploreQuery(this.value)">
+        <button type="button" id="explore-clear-btn" class="explore-clear-btn" style="display:none;"
+          onclick="const i=document.getElementById('mobile-search-input'); if(i){i.value=''; i.focus();} window.setExploreQuery('');"
+          aria-label="Limpiar búsqueda">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Fila 1: Categorías principales (Todos, Películas, Series, Anime, Colecciones) -->
+      <div class="explore-pills-row" id="explore-type-pills">
+        <button type="button" class="explore-pill active" data-etype="all" onclick="window.setExploreType('all')">Todos</button>
+        <button type="button" class="explore-pill" data-etype="movies" onclick="window.setExploreType('movies')">Películas</button>
+        <button type="button" class="explore-pill" data-etype="series" onclick="window.setExploreType('series')">Series</button>
+        <button type="button" class="explore-pill" data-etype="anime" onclick="window.setExploreType('anime')">Anime</button>
+        <button type="button" class="explore-pill" data-etype="colecciones" onclick="window.setExploreType('colecciones')">Colecciones</button>
+      </div>
+
+      <!-- Fila 2: Géneros -->
+      <div class="explore-pills-row" id="explore-genre-pills">
+        <button type="button" class="explore-pill active" data-egenre="" onclick="window.setExploreGenre('')">Todo</button>
+        <button type="button" class="explore-pill" data-egenre="28" onclick="window.setExploreGenre('28')">Acción</button>
+        <button type="button" class="explore-pill" data-egenre="35" onclick="window.setExploreGenre('35')">Comedia</button>
+        <button type="button" class="explore-pill" data-egenre="27" onclick="window.setExploreGenre('27')">Terror</button>
+        <button type="button" class="explore-pill" data-egenre="18" onclick="window.setExploreGenre('18')">Drama</button>
+        <button type="button" class="explore-pill" data-egenre="16" onclick="window.setExploreGenre('16')">Animación</button>
+        <button type="button" class="explore-pill" data-egenre="878" onclick="window.setExploreGenre('878')">Sci-Fi</button>
+        <button type="button" class="explore-pill" data-egenre="10749" onclick="window.setExploreGenre('10749')">Romance</button>
+        <button type="button" class="explore-pill" data-egenre="9648" onclick="window.setExploreGenre('9648')">Misterio</button>
+        <button type="button" class="explore-pill" data-egenre="12" onclick="window.setExploreGenre('12')">Aventura</button>
+      </div>
+    </div>
+
+    <div class="explore-body">
+      <div class="explore-section-head">
+        <span id="explore-section-label" class="explore-section-label">TENDENCIAS</span>
+        <button type="button" id="explore-franchise-back" class="explore-back-chip" style="display:none;"
+          onclick="window.setExploreFranchise('')">← Todas las colecciones</button>
+      </div>
+      <div id="explore-grid" class="explore-grid"></div>
+      <div id="explore-more-wrap" class="explore-more-wrap" style="display:none;">
+        <button type="button" class="explore-more-btn" onclick="window.loadMoreExplore()">Ver más</button>
+      </div>
+    </div>
   </div>
 
   <!-- Contenedor principal de la app (SOLO el contenido con scroll) -->

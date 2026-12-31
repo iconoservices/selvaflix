@@ -2294,34 +2294,174 @@ window.normalizeText = (str) => {
             .trim();
 };
 
-// 🔍 Buscador móvil: overlay a ancho completo que se abre desde la barra inferior.
-// Reutiliza handleGlobalSearch (los resultados se pintan en #main-content del Home).
+// 🔍 Pantalla EXPLORAR móvil (buscador + filtros Todos/Películas/Series/Anime/Colecciones + géneros + grilla 3 cols)
+const _exploreState = {
+  type: 'all',
+  genre: '',
+  query: '',
+  franchise: '',
+  limit: 36
+};
+
 window.openMobileSearch = () => {
-  const bar = document.getElementById('mobile-search-bar');
-  const input = document.getElementById('mobile-search-input');
-  if (!bar || !input) return;
-
-  // Los resultados se pintan en el Home, así que nos aseguramos de estar ahí.
-  const hash = window.location.hash.substring(1) || '';
-  if (hash.startsWith('detail/') || hash === 'admin' || hash.startsWith('admin/') || hash === 'mylist') {
-    if (typeof SelvaStream !== 'undefined') SelvaStream.close();
-    showView('home-view');
+  const view = document.getElementById('mobile-explore-view');
+  if (!view) return;
+  if (typeof SelvaStream !== 'undefined' && document.getElementById('detail-view')?.style.display !== 'none') {
+    SelvaStream.close();
   }
+  view.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
 
-  bar.style.display = 'flex';
-  // Pequeño delay: en móvil el foco inmediato a veces no abre el teclado.
-  setTimeout(() => input.focus(), 60);
+  document.querySelectorAll('.mobile-nav-cinepulse .nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('btn-nav-search')?.classList.add('active');
+
+  window.renderMobileExplore();
 };
 
 window.closeMobileSearch = () => {
-  const bar = document.getElementById('mobile-search-bar');
-  const input = document.getElementById('mobile-search-input');
-  if (input) {
-    input.value = '';
-    handleGlobalSearch(''); // limpia resultados → vuelve al Home normal
-    input.blur();
+  const view = document.getElementById('mobile-explore-view');
+  if (view && view.style.display !== 'none') {
+    view.style.display = 'none';
+    document.body.style.overflow = '';
   }
-  if (bar) bar.style.display = 'none';
+  document.getElementById('btn-nav-search')?.classList.remove('active');
+};
+
+window.setExploreType = (type) => {
+  _exploreState.type = type || 'all';
+  _exploreState.franchise = '';
+  _exploreState.limit = 36;
+  document.querySelectorAll('#explore-type-pills .explore-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.etype === _exploreState.type);
+  });
+  const genreRow = document.getElementById('explore-genre-pills');
+  if (genreRow) genreRow.style.display = _exploreState.type === 'colecciones' ? 'none' : 'flex';
+  window.renderMobileExplore();
+};
+
+window.setExploreGenre = (genre) => {
+  _exploreState.genre = genre || '';
+  _exploreState.limit = 36;
+  document.querySelectorAll('#explore-genre-pills .explore-pill').forEach(b => {
+    b.classList.toggle('active', (b.dataset.egenre || '') === _exploreState.genre);
+  });
+  window.renderMobileExplore();
+};
+
+window.setExploreQuery = (q) => {
+  _exploreState.query = (q || '').trim();
+  _exploreState.limit = 36;
+  const clearBtn = document.getElementById('explore-clear-btn');
+  if (clearBtn) clearBtn.style.display = _exploreState.query ? 'flex' : 'none';
+  window.renderMobileExplore();
+};
+
+window.setExploreFranchise = (name) => {
+  _exploreState.franchise = name || '';
+  _exploreState.limit = 36;
+  window.renderMobileExplore();
+};
+
+window.loadMoreExplore = () => {
+  _exploreState.limit += 36;
+  window.renderMobileExplore();
+};
+
+window.renderMobileExplore = () => {
+  const grid = document.getElementById('explore-grid');
+  const labelEl = document.getElementById('explore-section-label');
+  const backBtn = document.getElementById('explore-franchise-back');
+  const moreWrap = document.getElementById('explore-more-wrap');
+  if (!grid) return;
+
+  const catalog = (movieDatabase.trending || []).filter(m => m && m.status !== 'broken' && m.status !== 'review');
+  const qNorm = _exploreState.query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // Modo Colecciones (sin franquicia seleccionada)
+  if (_exploreState.type === 'colecciones' && !_exploreState.franchise) {
+    if (backBtn) backBtn.style.display = 'none';
+    const map = new Map();
+    catalog.forEach(m => {
+      const f = (m.franchise || '').trim();
+      if (!f) return;
+      if (qNorm && !f.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').includes(qNorm)) return;
+      if (!map.has(f)) map.set(f, { name: f, items: [] });
+      map.get(f).items.push(m);
+    });
+    const groups = [...map.values()].sort((a, b) => b.items.length - a.items.length);
+    if (labelEl) labelEl.textContent = `COLECCIONES (${groups.length})`;
+    if (moreWrap) moreWrap.style.display = 'none';
+    if (groups.length === 0) {
+      grid.innerHTML = '<div class="explore-empty">No se encontraron colecciones.</div>';
+      return;
+    }
+    grid.innerHTML = groups.map(g => {
+      const cover = g.items[0]?.img || '';
+      const safeName = g.name.replace(/'/g, "\\'");
+      return `
+        <button type="button" class="explore-card" onclick="window.setExploreFranchise('${safeName}')">
+          <img src="${cover}" alt="${_escHtml(g.name)}" loading="lazy">
+          <span class="explore-badge-type">${g.items.length} títulos</span>
+          <div class="explore-card-grad"></div>
+          <div class="explore-card-title">${_escHtml(g.name)}</div>
+        </button>
+      `;
+    }).join('');
+    return;
+  }
+
+  if (backBtn) backBtn.style.display = (_exploreState.type === 'colecciones' && _exploreState.franchise) ? 'inline-flex' : 'none';
+
+  const items = catalog.filter(m => {
+    if (_exploreState.type === 'movies' && m.type !== 'movie') return false;
+    if (_exploreState.type === 'series' && m.type !== 'series' && m.type !== 'tv') return false;
+    if (_exploreState.type === 'anime' && m.type !== 'anime') return false;
+    if (_exploreState.type === 'colecciones' && _exploreState.franchise) {
+      if ((m.franchise || '').trim() !== _exploreState.franchise) return false;
+    }
+    if (_exploreState.genre && _exploreState.type !== 'colecciones') {
+      const g = m.genres || m.genre_ids || [];
+      const arr = Array.isArray(g) ? g.map(String) : [String(g)];
+      if (!arr.includes(String(_exploreState.genre))) return false;
+    }
+    if (qNorm) {
+      const hay = `${m.title || ''} ${m.original_title || ''} ${m.franchise || ''}`
+        .toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (!hay.includes(qNorm)) return false;
+    }
+    return true;
+  });
+
+  if (labelEl) {
+    if (_exploreState.franchise) labelEl.textContent = `${_exploreState.franchise.toUpperCase()} (${items.length})`;
+    else if (qNorm || _exploreState.genre || _exploreState.type !== 'all') labelEl.textContent = `RESULTADOS (${items.length})`;
+    else labelEl.textContent = 'TENDENCIAS';
+  }
+
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="explore-empty">No encontramos títulos con esos filtros.</div>';
+    if (moreWrap) moreWrap.style.display = 'none';
+    return;
+  }
+
+  const slice = items.slice(0, _exploreState.limit);
+  grid.innerHTML = slice.map(m => {
+    const rating = m.rating ? Number(m.rating).toFixed(1) : '';
+    const isSeries = m.type === 'series' || m.type === 'tv';
+    const isAnime = m.type === 'anime';
+    const typeTag = isAnime ? 'ANIME' : (isSeries ? 'SERIE' : '');
+    return `
+      <button type="button" class="explore-card" onclick="window.closeMobileSearch(); window.handleCardClick('${m.id}')">
+        <img src="${m.img || ''}" alt="${_escHtml(m.title || '')}" loading="lazy">
+        ${rating ? `<span class="explore-badge-rating">★ ${rating}</span>` : ''}
+        ${typeTag ? `<span class="explore-badge-type${isAnime ? ' is-anime' : ''}">${typeTag}</span>` : ''}
+        <div class="explore-card-grad"></div>
+        <div class="explore-card-title">${_escHtml(m.title || '')}</div>
+      </button>
+    `;
+  }).join('');
+
+  if (moreWrap) moreWrap.style.display = items.length > _exploreState.limit ? 'flex' : 'none';
 };
 
 // Se apagan/prenden junto con la búsqueda — sin esto el banner (que además
@@ -11720,12 +11860,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 🔍 Buscador móvil (overlay)
+  // 🔍 Buscador móvil (pantalla EXPLORAR)
   const mobileSearch = document.getElementById('mobile-search-input');
   if (mobileSearch) {
-    mobileSearch.addEventListener('input', (e) => {
-      handleGlobalSearch(e.target.value.trim());
-    });
     mobileSearch.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') window.closeMobileSearch();
     });

@@ -7914,38 +7914,102 @@ html.tv-mode .cinepulse-movie-card:focus-visible .cpc-poster::after {
 }
 
 @media (max-width: 680px) {
+  .profile-config-overlay {
+    padding: 12px;
+  }
   .profile-config-card {
-    max-height: 88vh;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    border-radius: 16px;
+  }
+  .profile-config-header {
+    padding: 13px 16px;
   }
   .profile-config-body {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
   }
   .profile-config-sidebar {
+    min-width: 0;
+    width: 100%;
     border-right: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    padding: 14px 16px;
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+  .profile-config-mini-user {
+    display: none;
   }
   .profile-config-nav {
     flex-direction: row;
     overflow-x: auto;
+    scrollbar-width: none;
     gap: 6px;
+    max-width: 100%;
+  }
+  .profile-config-nav::-webkit-scrollbar {
+    display: none;
   }
   .profile-config-nav-btn {
     width: auto;
+    flex-shrink: 0;
     white-space: nowrap;
-    padding: 8px 12px;
+    padding: 7px 12px;
+    font-size: 0.78rem;
   }
   .profile-config-sidebar-foot {
     display: none;
   }
   .profile-config-content {
-    padding: 18px 16px 22px;
+    min-width: 0;
+    width: 100%;
+    padding: 16px 14px 20px;
+    overflow-x: hidden;
+  }
+  .profile-config-heading {
+    font-size: 1rem;
+    margin-bottom: 12px;
+  }
+  .profile-config-box {
+    padding: 14px;
+    max-width: 100%;
+    box-sizing: border-box;
   }
   .profile-config-hero-box {
-    flex-direction: column;
-    align-items: flex-start;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .profile-config-hero-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.9rem;
+    border-radius: 14px;
+  }
+  .profile-config-hero-name {
+    font-size: 1.05rem;
+    margin-bottom: 8px;
+  }
+  .profile-config-hero-actions {
+    gap: 8px;
+  }
+  .profile-config-btn-primary,
+  .profile-config-btn-secondary,
+  .profile-config-btn-danger {
+    padding: 8px 13px;
+    font-size: 0.78rem;
+  }
+  .profile-config-highlight {
+    font-size: 1.12rem;
+    margin-bottom: 12px;
+  }
+  .profile-config-subtext {
+    font-size: 0.78rem;
+    word-break: break-word;
   }
 }
 

@@ -10827,7 +10827,10 @@ async function updateHeroCarousel() {
   if (heroYear) heroYear.textContent = item.year || '2024';
   
   if (heroBadge) {
-    if (esMovilHero || item.pinned || (item.createdAt && Date.now() - item.createdAt < 7 * 24 * 60 * 60 * 1000)) {
+    const setLabel = (_heroSets[_heroSetIndex] && _heroSets[_heroSetIndex].label) || '';
+    const badgeText = document.getElementById('cinepulse-hero-badge-text');
+    if (badgeText) badgeText.textContent = setLabel || 'ESTRENOS';
+    if (setLabel || item.pinned || (item.createdAt && Date.now() - item.createdAt < 7 * 24 * 60 * 60 * 1000)) {
       heroBadge.style.display = 'inline-flex';
     } else {
       heroBadge.style.display = 'none';

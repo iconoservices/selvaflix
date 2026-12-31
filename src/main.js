@@ -10597,24 +10597,33 @@ async function updateHeroCarousel() {
   const item = activeSet[currentHeroIndex % activeSet.length];
   if (!item) return;
 
-  // Buscar backdrop: si no tiene, lo busca de TMDB al vuelo
+  // Buscar backdrop (y synopsis si falta): si no tiene, lo busca de TMDB al vuelo
   let heroImg = item.backdrop || item.img;
+  const esMovilHero = window.innerWidth <= 768;
+  const posterAlto = item.img
+    ? item.img.replace(/\/t\/p\/w(?:185|300|342|500)\//, '/t/p/w780/')
+    : '';
   
-  if (!item.backdrop && item.tmdbId) {
+  if ((!item.backdrop || !item.synopsis) && item.tmdbId) {
     try {
       // Determinar si es serie o película (anime cuenta como serie en TMDB: endpoint /tv)
       const type = item.type === 'series' || item.type === 'tv' || item.type === 'anime' ? 'tv' : 'movie';
       const res = await fetch(`${TMDB_URL}/${type}/${item.tmdbId}?api_key=${TMDB_API_KEY}&language=es-MX`);
       const data = await res.json();
-      if (data.backdrop_path) {
+      if (data.backdrop_path && !item.backdrop) {
         heroImg = `https://image.tmdb.org/t/p/original${data.backdrop_path}`;
-        // Actualizamos el item en memoria para la próxima rotación
         item.backdrop = heroImg;
+      }
+      if (data.overview && !item.synopsis) {
+        item.synopsis = data.overview;
       }
     } catch (e) {
       console.warn('No se pudo cargar backdrop para', item.title, e.message);
     }
   }
+
+  // En móvil priorizamos el póster vertical (sin recortar caras con zoom horizontal)
+  const finalHeroImg = (esMovilHero && posterAlto) ? posterAlto : heroImg;
   
   const isFavorite = window._enMiLista(item.id);
   
@@ -10622,6 +10631,7 @@ async function updateHeroCarousel() {
   section.classList.add('cinepulse-hero');
   
   const heroBg = document.getElementById('cinepulse-hero-img');
+  const heroLogo = document.getElementById('cinepulse-hero-logo');
   const heroTitle = document.getElementById('cinepulse-hero-title');
   const heroDesc = document.getElementById('cinepulse-hero-desc');
   const heroRating = document.getElementById('cinepulse-hero-rating-value');
@@ -10630,14 +10640,54 @@ async function updateHeroCarousel() {
   const heroPlay = document.getElementById('cinepulse-hero-play');
   const heroList = document.getElementById('cinepulse-hero-list');
   
-  if (heroBg) heroBg.src = heroImg;
-  if (heroTitle) heroTitle.textContent = item.title;
+  if (heroBg) heroBg.src = finalHeroImg;
+  if (heroTitle) {
+    heroTitle.textContent = item.title;
+    heroTitle.style.display = '';
+  }
+  if (heroLogo) {
+    if (item._logoUrl) {
+      heroLogo.src = item._logoUrl;
+      heroLogo.alt = item.title;
+      heroLogo.style.display = 'block';
+      if (heroTitle) heroTitle.style.display = 'none';
+    } else {
+      heroLogo.style.display = 'none';
+      heroLogo.src = '';
+    }
+  }
+
+  // Cargar logo PNG oficial desde TMDB (en caché en memoria por ítem)
+  window._currentHeroItemId = item.id;
+  if (item.tmdbId && !item._logoChecked) {
+    item._logoChecked = true;
+    const tmdbType = item.type === 'series' || item.type === 'tv' || item.type === 'anime' ? 'tv' : 'movie';
+    fetch(`${TMDB_URL}/${tmdbType}/${item.tmdbId}/images?api_key=${TMDB_API_KEY}&include_image_language=es,en,null`)
+      .then(r => r.ok ? r.json() : null)
+      .then(imgData => {
+        const logos = imgData?.logos || [];
+        if (!logos.length) return;
+        const pick = logos.find(l => l.iso_639_1 === 'es')
+          || logos.find(l => l.iso_639_1 === 'en')
+          || logos[0];
+        if (!pick?.file_path) return;
+        item._logoUrl = `https://image.tmdb.org/t/p/w500${pick.file_path}`;
+        if (window._currentHeroItemId === item.id && heroLogo) {
+          heroLogo.src = item._logoUrl;
+          heroLogo.alt = item.title;
+          heroLogo.style.display = 'block';
+          if (heroTitle) heroTitle.style.display = 'none';
+        }
+      })
+      .catch(() => {});
+  }
+
   if (heroDesc) heroDesc.textContent = item.synopsis || item.description || item.overview || 'Descubre esta increíble película disponible solo en SelvaMov.';
   if (heroRating) heroRating.textContent = item.rating || '8.9';
   if (heroYear) heroYear.textContent = item.year || '2024';
   
   if (heroBadge) {
-    if (item.pinned || (item.createdAt && Date.now() - item.createdAt < 7 * 24 * 60 * 60 * 1000)) {
+    if (esMovilHero || item.pinned || (item.createdAt && Date.now() - item.createdAt < 7 * 24 * 60 * 60 * 1000)) {
       heroBadge.style.display = 'inline-flex';
     } else {
       heroBadge.style.display = 'none';

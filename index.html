@@ -7,7 +7,7 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-28P9BMX6W0"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
 
     gtag('config', 'G-28P9BMX6W0');
@@ -15,10 +15,10 @@
 
   <!-- Microsoft Clarity (SelvaMov) -->
   <script type="text/javascript">
-    (function(c,l,a,r,i,t,y){
-        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments) };
+      t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
     })(window, document, "clarity", "script", "z78alr2opn");
   </script>
   <meta name="clckd" content="1f51004c7bc523a87e7f78dcdc01eba9" />
@@ -372,10 +372,10 @@
         <div class="cinepulse-hero-gradient"></div>
         <div class="cinepulse-hero-content">
           <div id="cinepulse-hero-badge" class="cinepulse-hero-badge" style="display: none;">
-            <span class="material-symbols-outlined"
-              style="font-variation-settings: 'FILL' 1; font-size: 1rem;">new_releases</span>
-            ESTRENO
+            <span class="cinepulse-hero-badge-dot"></span>
+            <span class="cinepulse-hero-badge-text">TOP DEL DÍA</span>
           </div>
+          <img id="cinepulse-hero-logo" class="cinepulse-hero-logo" src="" alt="" style="display: none;">
           <h1 id="cinepulse-hero-title" class="cinepulse-hero-title"></h1>
           <div class="cinepulse-hero-meta">
             <div class="cinepulse-hero-rating">
@@ -771,7 +771,8 @@
                 <p
                   style="margin: 0; color: #e6d5cc; font-family: Inter, sans-serif; font-size: 13px; line-height: 1.5;">
                   Si te salta una <b>ventana o pestaña de publicidad</b>, no te preocupes: solo ciérrala o toca
-                  <b>atrás</b> y la película sigue donde iba.</p>
+                  <b>atrás</b> y la película sigue donde iba.
+                </p>
               </div>
               <div style="display: flex; gap: 10px; align-items: flex-start;">
                 <span style="font-size: 18px; line-height: 1.3;">👋</span>
@@ -2486,14 +2487,17 @@
                 <!-- Formulario inline para agregar / editar enlace de video -->
                 <div id="admin-video-link-form" class="admin-link-form" style="display:none;">
                   <div class="admin-link-form-row">
-                    <input type="text" id="admin-video-link-label" class="form-control admin-link-input-label" placeholder="Nombre (ej: VOE Latino, Servidor 1)">
-                    <input type="url" id="admin-video-link-url" class="form-control admin-link-input-url" placeholder="https://... (embed, M3U8 o URL directa)">
+                    <input type="text" id="admin-video-link-label" class="form-control admin-link-input-label"
+                      placeholder="Nombre (ej: VOE Latino, Servidor 1)">
+                    <input type="url" id="admin-video-link-url" class="form-control admin-link-input-url"
+                      placeholder="https://... (embed, M3U8 o URL directa)">
                   </div>
                   <div class="admin-link-form-actions">
                     <button type="button" class="btn-tool btn-tool-success" onclick="window.saveAdminLinkItem('video')">
                       <span class="material-symbols-outlined">check</span> Guardar enlace
                     </button>
-                    <button type="button" class="btn-tool" onclick="window.closeAdminLinkForm('video')">Cancelar</button>
+                    <button type="button" class="btn-tool"
+                      onclick="window.closeAdminLinkForm('video')">Cancelar</button>
                   </div>
                 </div>
               </div>
@@ -2504,7 +2508,8 @@
                   <div class="admin-link-title-group">
                     <span class="material-symbols-outlined admin-link-icon">download</span>
                     <div>
-                      <div class="admin-link-label">Enlaces de descarga <small style="color:#777; font-weight:500;">(opcional)</small></div>
+                      <div class="admin-link-label">Enlaces de descarga <small
+                          style="color:#777; font-weight:500;">(opcional)</small></div>
                       <div class="admin-link-desc">Archivo directo (MP4/M3U8) para el botón DESCARGAR.</div>
                     </div>
                   </div>
@@ -2522,14 +2527,18 @@
                 <!-- Formulario inline para agregar / editar enlace de descarga -->
                 <div id="admin-download-link-form" class="admin-link-form" style="display:none;">
                   <div class="admin-link-form-row">
-                    <input type="text" id="admin-download-link-label" class="form-control admin-link-input-label" placeholder="Nombre (ej: 1080p MP4, Mediafire)">
-                    <input type="url" id="admin-download-link-url" class="form-control admin-link-input-url" placeholder="https://... (archivo descargable directo)">
+                    <input type="text" id="admin-download-link-label" class="form-control admin-link-input-label"
+                      placeholder="Nombre (ej: 1080p MP4, Mediafire)">
+                    <input type="url" id="admin-download-link-url" class="form-control admin-link-input-url"
+                      placeholder="https://... (archivo descargable directo)">
                   </div>
                   <div class="admin-link-form-actions">
-                    <button type="button" class="btn-tool btn-tool-success" onclick="window.saveAdminLinkItem('download')">
+                    <button type="button" class="btn-tool btn-tool-success"
+                      onclick="window.saveAdminLinkItem('download')">
                       <span class="material-symbols-outlined">check</span> Guardar enlace
                     </button>
-                    <button type="button" class="btn-tool" onclick="window.closeAdminLinkForm('download')">Cancelar</button>
+                    <button type="button" class="btn-tool"
+                      onclick="window.closeAdminLinkForm('download')">Cancelar</button>
                   </div>
                 </div>
               </div>
@@ -2541,14 +2550,17 @@
                     <span class="material-symbols-outlined admin-link-icon">dns</span>
                     <div>
                       <div class="admin-link-label">Servidores públicos de respaldo</div>
-                      <div class="admin-link-desc">Pulsa <b>+ Usar</b> para añadirlo a tus enlaces o <b>Preferir</b> para priorizarlo.</div>
+                      <div class="admin-link-desc">Pulsa <b>+ Usar</b> para añadirlo a tus enlaces o <b>Preferir</b>
+                        para priorizarlo.</div>
                     </div>
                   </div>
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <button type="button" class="btn-tool" onclick="window.checkAdminPublicServers()" style="height:32px; padding:0 10px; font-size:0.75rem;">
+                    <button type="button" class="btn-tool" onclick="window.checkAdminPublicServers()"
+                      style="height:32px; padding:0 10px; font-size:0.75rem;">
                       <span class="material-symbols-outlined" style="font-size:15px;">refresh</span> Servidores
                     </button>
-                    <button type="button" class="btn-tool" onclick="window.runAdminScraper()" style="height:32px; padding:0 10px; font-size:0.75rem;">
+                    <button type="button" class="btn-tool" onclick="window.runAdminScraper()"
+                      style="height:32px; padding:0 10px; font-size:0.75rem;">
                       <span class="material-symbols-outlined" style="font-size:15px;">search</span> Torrents
                     </button>
                   </div>
@@ -3175,7 +3187,8 @@
     </div>
 
     <!-- ═══ TARJETA MODAL DE PERFIL Y CONFIGURACIÓN ═══ -->
-    <div id="user-dropdown" class="profile-config-overlay" style="display: none;" role="dialog" aria-modal="true" aria-label="Configuración de perfil">
+    <div id="user-dropdown" class="profile-config-overlay" style="display: none;" role="dialog" aria-modal="true"
+      aria-label="Configuración de perfil">
       <div class="profile-config-card" onclick="event.stopPropagation()">
         <div class="profile-config-header">
           <span class="profile-config-title">CONFIGURACIÓN</span>
@@ -3191,16 +3204,20 @@
             </div>
 
             <nav class="profile-config-nav">
-              <button type="button" class="profile-config-nav-btn active" data-pm-tab="perfil" onclick="window.switchProfileModalTab('perfil')">
+              <button type="button" class="profile-config-nav-btn active" data-pm-tab="perfil"
+                onclick="window.switchProfileModalTab('perfil')">
                 Mi perfil
               </button>
-              <button type="button" id="dropdown-my-plan-btn" class="profile-config-nav-btn" data-pm-tab="plan" onclick="window.switchProfileModalTab('plan')">
+              <button type="button" id="dropdown-my-plan-btn" class="profile-config-nav-btn" data-pm-tab="plan"
+                onclick="window.switchProfileModalTab('plan')">
                 🐾 Plan Gratuito
               </button>
-              <button type="button" class="profile-config-nav-btn" data-pm-tab="cuenta" onclick="window.switchProfileModalTab('cuenta')">
+              <button type="button" class="profile-config-nav-btn" data-pm-tab="cuenta"
+                onclick="window.switchProfileModalTab('cuenta')">
                 Cuenta y datos
               </button>
-              <button type="button" id="admin-panel-menu-btn" class="profile-config-nav-btn" style="display: none;" onclick="window.closeUserMenu(); location.hash='admin'">
+              <button type="button" id="admin-panel-menu-btn" class="profile-config-nav-btn" style="display: none;"
+                onclick="window.closeUserMenu(); location.hash='admin'">
                 🔒 Admin Panel
               </button>
             </nav>
@@ -3223,8 +3240,10 @@
                 <div class="profile-config-hero-info">
                   <div id="pm-hero-name" class="profile-config-hero-name">Invitado</div>
                   <div class="profile-config-hero-actions">
-                    <button type="button" class="profile-config-btn-primary" onclick="window.showSettings()">Editar perfil</button>
-                    <button type="button" class="profile-config-btn-secondary" onclick="window.showProfileSelector()">Cambiar perfil</button>
+                    <button type="button" class="profile-config-btn-primary" onclick="window.showSettings()">Editar
+                      perfil</button>
+                    <button type="button" class="profile-config-btn-secondary"
+                      onclick="window.showProfileSelector()">Cambiar perfil</button>
                   </div>
                 </div>
               </div>
@@ -3234,8 +3253,11 @@
                 <p class="profile-config-subtext">Gestiona tu suscripción o invita a tus amigos a ver en SelvaMov.</p>
                 <div id="pm-plan-highlight" class="profile-config-highlight">PLAN GRATUITO</div>
                 <div class="profile-config-hero-actions">
-                  <button type="button" class="profile-config-btn-secondary" onclick="window.closeUserMenu(); window.openPremiumModal()">Ver planes</button>
-                  <button type="button" class="profile-config-btn-secondary" onclick="window.closeUserMenu(); if(window.shareReferralLink){ window.shareReferralLink(); } else { navigator.clipboard?.writeText(location.origin); window.showToast?.('Enlace copiado', 'success'); }">Invitar amigos</button>
+                  <button type="button" class="profile-config-btn-secondary"
+                    onclick="window.closeUserMenu(); window.openPremiumModal()">Ver planes</button>
+                  <button type="button" class="profile-config-btn-secondary"
+                    onclick="window.closeUserMenu(); if(window.shareReferralLink){ window.shareReferralLink(); } else { navigator.clipboard?.writeText(location.origin); window.showToast?.('Enlace copiado', 'success'); }">Invitar
+                    amigos</button>
                 </div>
               </div>
             </div>
@@ -3247,7 +3269,8 @@
                 <p class="profile-config-subtext">Estado actual de tu cuenta en SelvaMov.</p>
                 <div id="pm-plan-tab-highlight" class="profile-config-highlight">PLAN GRATUITO</div>
                 <div class="profile-config-hero-actions">
-                  <button type="button" class="profile-config-btn-primary" onclick="window.closeUserMenu(); window.openPremiumModal()">Administrar plan / Premium</button>
+                  <button type="button" class="profile-config-btn-primary"
+                    onclick="window.closeUserMenu(); window.openPremiumModal()">Administrar plan / Premium</button>
                 </div>
               </div>
             </div>
@@ -3257,11 +3280,14 @@
               <h2 class="profile-config-heading">Cuenta y datos</h2>
               <div class="profile-config-box">
                 <div class="profile-config-eyebrow" style="margin-top:0;">CUENTA CONECTADA</div>
-                <div id="pm-account-name" style="color:#fff; font-weight:700; font-size:0.95rem; margin-bottom:2px;">Usuario de SelvaMov</div>
+                <div id="pm-account-name" style="color:#fff; font-weight:700; font-size:0.95rem; margin-bottom:2px;">
+                  Usuario de SelvaMov</div>
                 <div id="pm-account-email" style="color:#9a9a9a; font-size:0.82rem; margin-bottom:14px;">—</div>
                 <div class="profile-config-hero-actions">
-                  <button type="button" class="profile-config-btn-secondary" onclick="window.showSettings()">Editar nombre y PIN</button>
-                  <button type="button" class="profile-config-btn-danger" onclick="window.handleLogout()">Cerrar sesión</button>
+                  <button type="button" class="profile-config-btn-secondary" onclick="window.showSettings()">Editar
+                    nombre y PIN</button>
+                  <button type="button" class="profile-config-btn-danger" onclick="window.handleLogout()">Cerrar
+                    sesión</button>
                 </div>
               </div>
             </div>
